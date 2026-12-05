@@ -79,6 +79,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-spa
 .xl table{font-size:12.5px}.xl th,.xl td{padding:6px 8px}.xl td{max-width:230px}
 .cols{display:flex;align-items:stretch;gap:3px;height:180px}.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.cz{flex:1;width:100%;display:flex;align-items:flex-end}.cbar{width:100%;background:var(--pri);border-radius:3px 3px 0 0;min-height:1px}.cv{font-size:10.5px;font-weight:600;height:15px}.ce{font-size:10.5px;color:var(--mut);padding-top:2px}
 .mini table{font-size:11.5px}.mini th,.mini td{padding:4px 5px}.mini th{position:static}
+.prodnuevo{background:#fafbf9;margin-top:8px}.prodbtn{border-color:var(--pri);color:var(--pri)}
 @media print{.side,.top,.filtros,.btn,.toasts,.pag{display:none!important}.app{display:block;height:auto}.main,.cont{height:auto;overflow:visible;padding:0}.tw{overflow:visible;border:0}body{background:#fff;font-size:11px}.card,.kpi{break-inside:avoid}.dash{display:block}.cbar,.barras .b{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 </style>
@@ -397,6 +398,7 @@ const CF = [
   { k: 'comprobante', l: 'Comprobante (enlace)', w: 8 }, { k: 'fecha_solucion', l: 'Fecha solución', t: 'date', w: 4 },
 ];
 const TIPOS_CAT = { problema: 'Categorías de problema', motivo: 'Categorías de motivo', solucion: 'Soluciones', area: 'Áreas', responsable: 'Responsables', tipo: 'Tipos', impacto: 'Impacto', referencia: 'Referencias de producto', clasificacion_pnc: 'Clasificación de producto no conforme', accion_fisica: 'Acción física', bodega: 'Bodegas', responsable_pnc: 'Responsables (productos)', deduccion_estado: 'Estados de deducción', estado_cartera: 'Estados de cartera' };
+const PFI = PF.filter((f) => f.k !== 'ticket_id');
 const ETQ = Object.fromEntries(TF.map((f) => [f.k, f.l])); ETQ.extra = 'Campos en P (pendiente)';
 
 /* ===================== Utilidades ===================== */
@@ -712,11 +714,33 @@ function abrirTicket(id, pre) {
   C.evidencias.inp.addEventListener('input', pintaEvid); pintaEvid();
 
   // ----- panel lateral -----
-  const panel = h('div'); let pest = nuevo ? 'cliente' : 'cliente';
+  const panel = h('div'); let pest = 'cliente';
+  // ----- productos que se llenan al crear el ticket -----
+  const pend = []; let PC = null, prodBox = null, prodCalc = null;
+  const prodLleno = () => !!PC && PFI.some((f) => f.k !== 'evidencia' && !vacio(PC[f.k].inp.value));
+  const prodAgrega = () => {
+    if (!prodLleno()) { toast('Escribe al menos la referencia, la cantidad o el lote del producto.', 'err'); return false; }
+    const v = {}; for (const f of PFI) { const x = leerCampo(PC[f.k]); v[f.k] = f.t === 'num' && x === 'P' ? null : x; }
+    if (PFI.some((f) => PC[f.k].malo)) { toast('Hay un número mal escrito en el producto (gramaje o cantidad).', 'err'); return false; }
+    if (v.ref) v.ref = v.ref.toUpperCase();
+    pend.push(v); PFI.forEach((f) => ponValor(PC[f.k], '')); prodCalc.replaceChildren(); pintaPanel(); return true;
+  };
+  const armaProd = () => {
+    if (prodBox) return prodBox;
+    PC = {}; prodCalc = h('div', { class: 'mut w12', style: 'margin-top:-4px' });
+    const grid = h('div', { class: 'grid' }, PFI.map((f) => (PC[f.k] = campo(Object.assign({}, f, { w: f.t === 'area' || f.k === 'responsable' ? 12 : 6 }), null)).lab));
+    PC.lote.lab.after(prodCalc);
+    PC.lote.inp.addEventListener('input', () => { const l = PC.lote.inp.value.trim(); if (!l) return prodCalc.replaceChildren(); const fl = fechaLote(l, parseDMY(C.fecha_reporte.inp.value) || hoy()); const n = [...S.productos.values()].filter((x) => x.lote === l).length; prodCalc.replaceChildren('Fecha del lote: ', h('b', null, fl ? fFecha(fl) : 'no se reconoce el formato'), ' · # reportes anteriores de este lote: ', h('b', null, n)); });
+    PC.ref.inp.addEventListener('change', () => { PC.ref.inp.value = PC.ref.inp.value.trim().toUpperCase(); if (vacio(PC.gramaje.inp.value)) { const g = gramajeDe(PC.ref.inp.value); if (g != null) PC.gramaje.inp.value = String(g).replace('.', ','); } });
+    prodBox = h('div', { class: 'card prodnuevo' }, h('h2', null, 'Producto de esta novedad'), h('p', { class: 'mut', style: 'margin:-4px 0 10px' }, 'La fecha, el cliente y el motivo se toman del ticket. Se guarda junto con el ticket al pulsar "Crear ticket".'), grid,
+      h('div', { class: 'der', style: 'margin-top:10px' }, h('button', { class: 'btn', type: 'button', onclick: () => prodAgrega() }, 'Guardar este producto y agregar otro')));
+    return prodBox;
+  };
+  const abreProd = (foco) => { pest = 'productos'; pintaPanel(); if (foco && PC) PC.ref.inp.focus(); };
   const dlNombres = h('datalist', { id: 'dlClientes' });
   const clienteActual = () => { const v = valores(); return IDX.clientes.get(claveCliente(v)) || null; };
   const pintaPanel = async () => {
-    const tabs = h('div', { class: 'tabs', role: 'tablist' }, [['cliente', 'Cliente'], ['productos', 'Productos' + (nuevo ? '' : ' (' + (IDX.prod.get(t.id) || []).length + ')')], ['historial', 'Historial']].map(([k, l]) => h('button', { class: pest === k ? 'on' : '', role: 'tab', 'aria-selected': pest === k, onclick: () => { pest = k; pintaPanel(); } }, l)));
+    const tabs = h('div', { class: 'tabs', role: 'tablist' }, [['cliente', 'Cliente'], ['productos', 'Productos' + (nuevo ? (pend.length ? ' (' + pend.length + ')' : '') : ' (' + (IDX.prod.get(t.id) || []).length + ')')], ['historial', 'Historial']].map(([k, l]) => h('button', { class: pest === k ? 'on' : '', role: 'tab', 'aria-selected': pest === k, onclick: () => { pest = k; pintaPanel(); } }, l)));
     const cont = h('div');
     panel.replaceChildren(tabs, cont);
     if (pest === 'cliente') {
@@ -728,7 +752,12 @@ function abrirTicket(id, pre) {
         cont.append(h('div', { class: 'mut', style: 'margin-bottom:6px' }, otros.length + ' ticket(s) anteriores de ' + (c.nombre || 'este cliente')), ...otros.slice(0, 40).map((x) => itemTicket(x, (y) => abrirTicket(y.id))));
       }
     } else if (pest === 'productos') {
-      if (nuevo) return cont.append(h('div', { class: 'mut' }, 'Guarda el ticket para poder agregar los productos afectados.'));
+      if (nuevo) {
+        if (!edita) return;
+        cont.append(...pend.map((p, i) => h('div', { class: 'item' }, h('div', { class: 'l1' }, h('b', null, (p.ref || 'Sin referencia') + ' × ' + fNum(p.cantidad)), h('button', { class: 'btn sm', type: 'button', onclick: () => { pend.splice(i, 1); pintaPanel(); } }, 'Quitar')), h('div', null, p.clasificacion || 'Sin clasificación'), h('div', { class: 'm' }, 'Lote ' + (p.lote || '—') + (p.accion_fisica ? ' · ' + p.accion_fisica : '')))), armaProd());
+        if (vacio(PC.evidencia.inp.value) && !vacio(C.evidencias.inp.value) && !pend.length) PC.evidencia.inp.value = C.evidencias.inp.value.trim();
+        return;
+      }
       const ps = IDX.prod.get(t.id) || [];
       cont.append(...[ps.length ? ps.map((p) => h('div', { class: 'item clic', tabindex: 0, onclick: () => abrirProducto(p.id, null, pintaPanel), onkeydown: (e) => { if (e.key === 'Enter') abrirProducto(p.id, null, pintaPanel); } },
         h('div', { class: 'l1' }, h('b', null, (p.ref || 'Sin referencia') + ' × ' + fNum(p.cantidad)), h('span', { class: 'mut' }, p.id)), h('div', null, p.clasificacion || 'Sin clasificación'), h('div', { class: 'm' }, 'Lote ' + (p.lote || '—') + (p.accion_fisica ? ' · ' + p.accion_fisica : '')))) : h('div', { class: 'mut', style: 'margin-bottom:8px' }, 'Sin productos registrados en este ticket.')].flat());
@@ -769,6 +798,7 @@ function abrirTicket(id, pre) {
     C.cliente_whatsapp.inp.addEventListener('change', () => { if (pest === 'cliente') pintaPanel(); });
     C.motivo.inp.addEventListener('change', () => { const m = IDX.areaPorMotivo.get(C.motivo.inp.value); if (m && vacio(C.area.inp.value)) { const mejor = Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; if (opcionesCat('area').includes(mejor)) ponValor(C.area, mejor); } marcarFaltas(); });
     form.addEventListener('change', marcarFaltas);
+    if (nuevo) C.categoria.inp.addEventListener('change', () => { if (/producto|alimento/i.test(C.categoria.inp.value) && pest !== 'productos' && !pend.length) abreProd(false); });
   }
 
   // ----- guardar -----
@@ -781,8 +811,14 @@ function abrirTicket(id, pre) {
     if (v.estado === 'Resuelta' && pp.length) return toast('No se puede marcar como Resuelta: estos campos siguen en P (pendiente): ' + pp.map((f) => f.l).join(', ') + '. Escribe el dato real o deja el ticket En revisión.', 'err');
     if (v.estado === 'Resuelta' && fa.length && !confirm('Vas a marcar el ticket como Resuelta pero faltan estos datos:\n\n• ' + fa.map((f) => f.l).join('\n• ') + '\n\nSeguirá apareciendo en "Pendientes" hasta completarlos. ¿Guardar de todos modos?')) return;
     if (nuevo) {
-      const r = await api.insertar('tickets', v);
-      S.tickets.set(r.id, r); reindexar(); m.cerrar(); pintar(); toast('Ticket ' + r.id + ' creado', 'ok'); abrirTicket(r.id);
+      if (prodLleno() && !prodAgrega()) return;
+      const r = await api.insertar('tickets', v); S.tickets.set(r.id, r);
+      let nProd = 0;
+      for (const pr of pend) {
+        try { const g = await api.insertar('productos', Object.assign({}, pr, { ticket_id: r.id })); S.productos.set(g.id, g); nProd++; }
+        catch (e) { console.error(e); toast('El ticket ' + r.id + ' se creó, pero un producto no se pudo guardar (' + errMsg(e) + '). Agrégalo desde la pestaña Productos del ticket.', 'err'); }
+      }
+      reindexar(); m.cerrar(); pintar(); toast('Ticket ' + r.id + ' creado' + (nProd ? ' con ' + nProd + ' producto(s)' : ''), 'ok'); abrirTicket(r.id);
     } else {
       const cambios = {}; for (const f of TF) { const a = t[f.k] == null ? null : f.t === 'num' ? Number(t[f.k]) : String(t[f.k]); if (a !== v[f.k]) cambios[f.k] = v[f.k]; }
       if (firma(t.extra) !== firma(v.extra)) cambios.extra = v.extra;
@@ -806,6 +842,7 @@ function abrirTicket(id, pre) {
   pintaCab();
   const pie = [!nuevo ? h('span', { class: 'mut' }, 'Última modificación: ' + (t.actualizado_por_nombre || '—') + ', ' + fHora(t.actualizado_en)) : null, h('span', { class: 'sp' }),
     !nuevo && esAdmin() ? h('button', { class: 'btn bad', onclick: (e) => { if (confirm('¿Eliminar definitivamente el ticket ' + t.id + '? Queda registrado en el historial.')) intenta(async () => { await api.borrar('tickets', t.id); S.tickets.delete(t.id); reindexar(); m.cerrar(); pintar(); toast('Ticket eliminado'); }, e.target); } }, 'Eliminar') : null,
+    nuevo && edita ? h('button', { class: 'btn prodbtn', type: 'button', onclick: () => abreProd(true) }, '+ La novedad es de un producto') : null,
     h('button', { class: 'btn', onclick: () => m.cerrar() }, edita ? 'Cancelar' : 'Cerrar'),
     edita ? h('button', { class: 'btn pri', onclick: (e) => guardar(e.target) }, nuevo ? 'Crear ticket' : 'Guardar cambios') : null];
   const m = modal(cab, h('div', null, avisoFalta, h('div', { class: 'dos' }, h('div', null, form, dlNombres), h('div', null, panel))), { ancho: true, pie, fijo: edita, foco: nuevo });
