@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tickets · Novedades</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1d2622;--mut:#66726c;--line:#dfe3dd;--pri:#1f6f5c;--pri-d:#17574a;--pri-l:#e4f1ec;--warn:#b26a00;--warn-l:#fdf1dc;--bad:#b3362b;--bad-l:#fbe6e3;--ok:#22764a;--ok-l:#e2f3e8;--gris-l:#eceeea;--r:8px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}h3{font-size:12px;margin:0 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+a{color:var(--pri)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--gris-l)}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri-d)}
+.btn.bad{color:var(--bad);border-color:#e5b9b4}.btn.sm{padding:3px 8px;font-size:12px}.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid #c9cfc8;border-radius:6px;padding:7px 9px;background:#fff;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+textarea{resize:vertical;min-height:58px}
+label.c{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);font-weight:600}
+label.c .req{color:var(--bad)}label.c.falta input,label.c.falta select,label.c.falta textarea{border-color:#e0a54a;background:#fffaf0}
+.app{display:grid;grid-template-columns:200px 1fr;height:100vh}
+.side{background:#16332b;color:#dfe9e4;display:flex;flex-direction:column;padding:14px 10px;gap:2px;overflow:auto}
+.side .marca{font-weight:800;font-size:15px;color:#fff;padding:4px 8px 12px;line-height:1.2}.side .marca small{display:block;font-weight:500;color:#9db8ad;font-size:11px}
+.side button{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.side button:hover{background:#21463b}.side button.on{background:var(--pri);color:#fff}.side button:focus-visible{outline:2px solid #fff}
+.side .n{background:#ffffff26;border-radius:10px;padding:0 7px;font-size:12px}
+.side .pie{margin-top:auto;font-size:12px;color:#9db8ad;padding:8px}.side .pie b{color:#fff;display:block}
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.top{display:flex;gap:10px;align-items:center;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.top .busca{flex:1;max-width:520px}.top .sp{flex:1}.sync{font-size:12px;color:var(--mut)}
+.cont{padding:18px;overflow:auto;flex:1}
+.cab{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.cab .sp{flex:1}.cab p{margin:0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.kpi b{display:block;font-size:24px;line-height:1.1}.kpi span{font-size:12px;color:var(--mut);font-weight:600}
+.kpi.clic{cursor:pointer}.kpi.clic:hover{border-color:var(--pri)}.kpi.on{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:end}.filtros>*{width:auto;flex:0 1 170px}.filtros .g{flex:1 1 240px}.filtros label.chk{flex:0 0 auto;display:flex;gap:6px;align-items:center;font-size:13px;padding-bottom:7px}.filtros label.chk input{width:auto}
+.tw{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#fafbf9;position:sticky;top:0;white-space:nowrap}
+tbody tr.clic{cursor:pointer}tbody tr.clic:hover{background:#f3f8f5}tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-space:nowrap}td .sub{color:var(--mut);font-size:12px}
+.vacio{padding:28px;text-align:center;color:var(--mut)}
+.pag{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 0;color:var(--mut);font-size:13px}
+.chip{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--gris-l);color:#45504a;margin:1px 3px 1px 0;white-space:nowrap}
+.chip.rev{background:var(--warn-l);color:var(--warn)}.chip.ok{background:var(--ok-l);color:var(--ok)}.chip.des{background:var(--gris-l);color:#5b655f}.chip.falta{background:var(--bad-l);color:var(--bad)}.chip.hist{background:#e8e6f3;color:#4d4480}
+.velo{position:fixed;inset:0;background:#0f1f1a80;display:flex;align-items:flex-start;justify-content:center;padding:3vh 14px;z-index:50;overflow:auto}
+.modal{background:#fff;border-radius:10px;width:min(560px,100%);box-shadow:0 20px 60px #0005;display:flex;flex-direction:column;max-height:94vh}
+.modal.ancho{width:min(1180px,100%)}.modal header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.modal header h2{margin:0;font-size:17px}.modal header .sp{flex:1}.modal .cuerpo{padding:16px;overflow:auto}.modal footer{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--line);align-items:center}
+.modal footer .sp{flex:1}.x{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;border-radius:6px}.x:hover{background:var(--gris-l)}
+.dos{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}.sec{margin-bottom:16px}
+.w3{grid-column:span 3}.w4{grid-column:span 4}.w6{grid-column:span 6}.w8{grid-column:span 8}.w12{grid-column:span 12}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px}.tabs button{all:unset;cursor:pointer;padding:7px 10px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--pri);border-color:var(--pri)}.tabs button:focus-visible{outline:2px solid var(--pri)}
+.item{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:6px;font-size:13px}.item.clic{cursor:pointer}.item.clic:hover{border-color:var(--pri)}
+.item .l1{display:flex;gap:6px;align-items:center;justify-content:space-between}.item .m{color:var(--mut);font-size:12px}
+.aviso{background:var(--warn-l);color:#6b4300;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:13px}.aviso.bad{background:var(--bad-l);color:#7c241c}.aviso.ok{background:var(--ok-l);color:#17512f}
+.barras{display:grid;grid-template-columns:minmax(120px,42%) 1fr auto;gap:5px 10px;align-items:center;font-size:13px}
+.barras .b{height:14px;background:var(--pri);border-radius:3px;min-width:2px}.barras .v{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}.barras .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:#1d2622;color:#fff;padding:10px 14px;border-radius:8px;max-width:380px;box-shadow:0 6px 20px #0004}.toast.err{background:var(--bad)}.toast.ok{background:var(--ok)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:min(400px,100%);display:flex;flex-direction:column;gap:12px;padding:24px}
+.mono{font-variant-numeric:tabular-nums}.mut{color:var(--mut)}.der{text-align:right}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;padding:8px}.side .marca,.side .pie{display:none}.main{height:auto}.dos{grid-template-columns:1fr}.w3,.w4{grid-column:span 6}.w6,.w8{grid-column:span 12}}
+
+</style>
+</head>
+<body>
+<div class="login"><div class="mut">Cargando…</div></div>
+<noscript>Esta aplicación necesita JavaScript.</noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* Lector del archivo "Tickets - V3.xlsx". Devuelve datos limpios listos para cargar. */
+function leerLibroTickets(XLSX, wb) {
+  const avisos = [];
+  const hoja = (nombre) => {
+    const k = wb.SheetNames.find((n) => n.trim().toLowerCase() === nombre.toLowerCase());
+    return k ? wb.Sheets[k] : null;
+  };
+  const filas = (ws, maxCol) => {
+    if (!ws || !ws['!ref']) return [];
+    const r = XLSX.utils.decode_range(ws['!ref']);
+    if (maxCol != null) r.e.c = Math.min(r.e.c, maxCol);
+    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, range: r, blankrows: true });
+  };
+  const VACIOS = new Set(['', '-', '*', 'error', '#n/a', '#value!', '#ref!', 'none']);
+  const txt = (v) => {
+    if (v == null) return null;
+    if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6);
+    const s = String(v).replace(/\s+/g, ' ').trim();
+    return VACIOS.has(s.toLowerCase()) ? null : s;
+  };
+  const largo = (v) => {
+    if (v == null) return null;
+    if (typeof v === 'number') return txt(v);
+    const s = String(v).replace(/[ \t]+/g, ' ').trim();
+    return VACIOS.has(s.toLowerCase()) ? null : s;
+  };
+  const num = (v) => {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    const s = String(v).trim();
+    if (!/^\$?\s*[\d.,]+$/.test(s)) return null;
+    const n = Number(s.replace(/[^\d]/g, ''));
+    return isFinite(n) ? n : null;
+  };
+  const fecha = (v) => {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') {
+      if (v < 30000 || v > 80000) return null;
+      return new Date(Math.round((Math.floor(v) - 25569) * 86400000)).toISOString().slice(0, 10);
+    }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[0];
+    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if (m) {
+      const y = m[3].length === 2 ? '20' + m[3] : m[3];
+      return y + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    }
+    return null;
+  };
+  const clave = (s) => {
+    let k = String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+    if (k === 'nota credito') k = 'nota de credito';
+    return k;
+  };
+  const usados = new Set();
+  const idUnico = (raw, fila, hojaN) => {
+    let id = String(raw).replace(/\s+/g, '').toUpperCase();
+    if (!usados.has(id)) { usados.add(id); return id; }
+    for (const suf of 'BCDEFGH') {
+      if (!usados.has(id + '-' + suf)) {
+        avisos.push('El ID ' + id + ' está repetido en la hoja "' + hojaN + '" (fila ' + fila + '); el repetido se carga como ' + id + '-' + suf + '.');
+        usados.add(id + '-' + suf);
+        return id + '-' + suf;
+      }
+    }
+    return null;
+  };
+  const base = () => ({
+    id: null, historico: false, fecha_reporte: null, estado: 'En revisión', impacto: null, tipo: null,
+    cliente_identificacion: null, cliente_nombre: null, cliente_whatsapp: null,
+    categoria: null, descripcion: null, evidencias: null, motivo: null, explicacion: null, area: null, responsable: null,
+    solucion1: null, solucion2: null, solucion3: null, solucion_argumento: null, observacion: null,
+    envio1: null, envio2: null, envio3: null, pedido1: null, factura1: null, nota_credito: null, saldo_nc: null,
+    pedido2: null, cupon: null, deduccion_concepto: null, deduccion_valor: null, deduccion_estado: null,
+    extra: null, origen: 'excel', creado_por_nombre: 'Excel',
+  });
+  const tickets = [];
+
+  // ---------- Hoja Tickets ----------
+  const wt = hoja('Tickets');
+  if (!wt) throw new Error('El archivo no tiene la hoja "Tickets". ¿Es el archivo de tickets correcto?');
+  const ft = filas(wt, 34);
+  if (!ft[1] || txt(ft[1][0]) !== 'ID') avisos.push('La hoja "Tickets" no tiene los encabezados esperados en la fila 2; revisa el resultado.');
+  const ESTADOS = { 'resuelta': 'Resuelta', 'descartada': 'Descartada', 'en revision': 'En revisión' };
+  for (let i = 2; i < ft.length; i++) {
+    const r = ft[i];
+    if (!r || !txt(r[0])) continue;
+    if (!txt(r[2]) && !fecha(r[5]) && !txt(r[10]) && !txt(r[12])) continue; // fila prenumerada sin datos
+    const t = base();
+    t.id = idUnico(r[0], i + 1, 'Tickets');
+    if (!t.id) continue;
+    t.cliente_identificacion = txt(r[1]); t.cliente_nombre = txt(r[2]); t.cliente_whatsapp = txt(r[3]);
+    t.fecha_reporte = fecha(r[5]);
+    t.estado = ESTADOS[clave(r[6] || '')] || 'En revisión';
+    t.impacto = typeof r[7] === 'string' ? txt(r[7]) : null;
+    t.observacion = largo(r[8]); t.tipo = txt(r[9]); t.categoria = txt(r[10]);
+    t.descripcion = largo(r[12]); t.evidencias = largo(r[13]);
+    t.motivo = txt(r[14]); t.explicacion = largo(r[15]); t.area = txt(r[16]); t.responsable = txt(r[17]);
+    t.solucion1 = txt(r[18]); t.solucion2 = txt(r[19]); t.solucion3 = txt(r[20]); t.solucion_argumento = largo(r[21]);
+    t.envio1 = txt(r[22]); t.envio2 = txt(r[23]); t.envio3 = txt(r[24]);
+    t.pedido1 = txt(r[25]); t.factura1 = txt(r[26]); t.nota_credito = txt(r[27]); t.saldo_nc = num(r[28]);
+    t.pedido2 = txt(r[29]); t.cupon = txt(r[30]);
+    t.deduccion_concepto = largo(r[31]);
+    t.deduccion_valor = num(r[32]);
+    t.deduccion_estado = txt(r[33]);
+    const extra = {};
+    if (t.deduccion_valor == null && txt(r[32])) extra['Valor deducción (texto original)'] = txt(r[32]);
+    if (t.deduccion_estado != null && num(r[33]) != null) { // un valor numérico escrito en la columna Estado
+      if (!t.deduccion_valor) { t.deduccion_valor = num(r[33]); t.deduccion_estado = null; }
+    }
+    if (t.deduccion_valor === 0 && !t.deduccion_concepto) t.deduccion_valor = null;
+    if (t.deduccion_estado && /^(no aplica|0)$/i.test(t.deduccion_estado) && !t.deduccion_valor) t.deduccion_estado = null;
+    if (Object.keys(extra).length) t.extra = extra;
+    tickets.push(t);
+  }
+
+  // ---------- Hoja Tickets anteriores a agosto ----------
+  const wh = hoja('Tickets anteriores a agosto');
+  let historicos = 0;
+  if (wh) {
+    const fh = filas(wh, 30);
+    const EST = { c: 'Resuelta', a: 'En revisión', d: 'Descartada' };
+    for (let i = 1; i < fh.length; i++) {
+      const r = fh[i];
+      if (!r || !txt(r[1])) continue;
+      if (!txt(r[4]) && !fecha(r[2]) && !txt(r[7])) continue;
+      const t = base();
+      t.historico = true;
+      t.id = idUnico(r[1], i + 1, 'Tickets anteriores a agosto');
+      if (!t.id) continue;
+      t.estado = EST[String(r[0] || '').trim().toLowerCase()] || 'Resuelta';
+      t.fecha_reporte = fecha(r[2]);
+      t.cliente_identificacion = txt(r[3]); t.cliente_nombre = txt(r[4]); t.cliente_whatsapp = txt(r[5]);
+      t.categoria = txt(r[7]); t.impacto = typeof r[8] === 'string' ? txt(r[8]) : null; t.area = txt(r[9]);
+      t.descripcion = largo(r[10]); t.explicacion = largo(r[11]); t.responsable = txt(r[12]); t.solucion1 = txt(r[13]);
+      t.envio1 = txt(r[14]); t.envio2 = txt(r[15]);
+      t.pedido1 = txt(r[18]); t.factura1 = txt(r[20]); t.nota_credito = txt(r[21]); t.pedido2 = txt(r[22]); t.cupon = txt(r[23]);
+      t.observacion = largo(r[25]); t.evidencias = largo(r[26]);
+      t.deduccion_valor = num(r[29]);
+      if (t.deduccion_valor == null && txt(r[29])) t.deduccion_concepto = txt(r[29]);
+      const extra = {};
+      const ex = { 'Obs.': r[6], 'Producto': r[16], 'Lote': r[17], 'Valor $': r[19], 'Revisado': r[24], 'Costo (enlace)': r[27], 'Costo $': r[28], 'Plan de mejora': r[30] };
+      for (const k in ex) { const v = largo(ex[k]); if (v) extra[k] = v; }
+      if (Object.keys(extra).length) t.extra = extra;
+      tickets.push(t); historicos++;
+    }
+  }
+
+  // ---------- Unificar escritura (mayúsculas / tildes) de los campos de lista ----------
+  const CAMPOS_CAT = { categoria: 'problema', motivo: 'motivo', area: 'area', responsable: 'responsable', solucion1: 'solucion', solucion2: 'solucion', solucion3: 'solucion', tipo: 'tipo', impacto: 'impacto' };
+  const frec = {};
+  for (const t of tickets) for (const c in CAMPOS_CAT) {
+    const v = t[c]; if (!v) continue;
+    const g = (frec[CAMPOS_CAT[c]] = frec[CAMPOS_CAT[c]] || {});
+    const k = clave(v); (g[k] = g[k] || {})[v] = (g[k][v] || 0) + 1;
+  }
+  // La escritura de la hoja Parámetros manda sobre la más frecuente
+  const oficial = {};
+  const wpar0 = hoja('Parámetros');
+  if (wpar0) {
+    const COLS0 = { 1: 'problema', 2: 'motivo', 3: 'solucion', 5: 'area', 6: 'responsable', 7: 'tipo', 9: 'impacto' };
+    const f0 = filas(wpar0, 9);
+    for (let i = 2; i < f0.length; i++) { const r = f0[i]; if (!r) continue; for (const c in COLS0) { const v = txt(r[c]); if (v) { const g = (oficial[COLS0[c]] = oficial[COLS0[c]] || {}); if (!g[clave(v)]) g[clave(v)] = v; } } }
+  }
+  const canon = {}; const unificados = [];
+  for (const tipo in frec) {
+    canon[tipo] = {};
+    for (const k in frec[tipo]) {
+      const vars = Object.entries(frec[tipo][k]).sort((a, b) => b[1] - a[1]);
+      const elegido = (oficial[tipo] && oficial[tipo][k]) || vars[0][0];
+      canon[tipo][k] = elegido;
+      const otros = vars.filter((x) => x[0] !== elegido);
+      if (otros.length) unificados.push(otros.map((x) => '"' + x[0] + '"').join(', ') + ' → "' + elegido + '"');
+    }
+  }
+  for (const t of tickets) for (const c in CAMPOS_CAT) if (t[c]) t[c] = canon[CAMPOS_CAT[c]][clave(t[c])];
+  if (unificados.length) avisos.push('Se unificaron ' + unificados.length + ' valores escritos de varias formas (mayúsculas o tildes): ' + unificados.slice(0, 12).join('; ') + (unificados.length > 12 ? '…' : '') + '.');
+
+  // ---------- Hoja Productos ----------
+  const productos = [];
+  const wp = hoja('Productos');
+  if (wp) {
+    const fp = filas(wp, 21);
+    const usadosP = new Set();
+    for (let i = 3; i < fp.length; i++) {
+      const r = fp[i];
+      if (!r || !txt(r[0])) continue;
+      const ticket = txt(r[2]);
+      if (!ticket && !txt(r[5]) && !txt(r[8])) continue;
+      const id = String(r[0]).replace(/\s+/g, '').toUpperCase();
+      if (usadosP.has(id)) { avisos.push('Producto ' + id + ' repetido en la hoja "Productos" (fila ' + (i + 1) + '); se omite el repetido.'); continue; }
+      usadosP.add(id);
+      productos.push({
+        id, ticket_id: ticket ? ticket.replace(/\s+/g, '').toUpperCase() : null,
+        ref: txt(r[5]), gramaje: num(r[6]), cantidad: num(r[7]), lote: txt(r[8]),
+        clasificacion: txt(r[11]), accion_fisica: txt(r[13]), responsable: txt(r[14]),
+        bodega_origen: txt(r[15]), bodega_destino: txt(r[16]),
+        origen_doc: txt(r[17]), origen_num: txt(r[18]), destino_doc: txt(r[19]), destino_num: txt(r[20]),
+        evidencia: largo(r[21]), origen: 'excel',
+      });
+    }
+    const ids = new Set(tickets.map((t) => t.id));
+    const huerf = productos.filter((p) => p.ticket_id && !ids.has(p.ticket_id)).length;
+    if (huerf) avisos.push(huerf + ' líneas de producto apuntan a un ticket que no está en el archivo; se cargan igual.');
+  }
+
+  // ---------- Hoja Cartera ----------
+  const cartera = [];
+  const wc = hoja('Cartera');
+  if (wc) {
+    const fc = filas(wc, 13);
+    for (let i = 1; i < fc.length; i++) {
+      const r = fc[i];
+      if (!r || (!txt(r[0]) && !txt(r[2]))) continue;
+      cartera.push({
+        nombre: txt(r[0]), cedula: txt(r[1]), factura: txt(r[2]), fecha_factura: fecha(r[3]),
+        representante: txt(r[4]), importe: num(r[5]), novedad: largo(r[6]), estado: txt(r[7]) || 'En revisión',
+        revisado_por: txt(r[8]), fecha_revision: fecha(r[9]), observaciones: largo(r[10]),
+        accion: largo(r[11]), comprobante: largo(r[12]), fecha_solucion: fecha(r[13]), origen: 'excel',
+      });
+    }
+  }
+
+  // ---------- Catálogos ----------
+  const cat = {}; // tipo -> Map(clave -> valor)
+  const agrega = (tipo, v) => {
+    const s = txt(v); if (!s) return;
+    const m = (cat[tipo] = cat[tipo] || new Map());
+    const k = clave(s);
+    if (!m.has(k)) m.set(k, (canon[tipo] && canon[tipo][k]) || s);
+  };
+  const wpar = hoja('Parámetros');
+  if (wpar) {
+    const fpar = filas(wpar, 9);
+    const COLS = { 1: 'problema', 2: 'motivo', 3: 'solucion', 5: 'area', 6: 'responsable', 7: 'tipo', 9: 'impacto' };
+    for (let i = 2; i < fpar.length; i++) { const r = fpar[i]; if (!r) continue; for (const c in COLS) agrega(COLS[c], r[c]); }
+  }
+  for (const t of tickets) { if (t.historico) continue; for (const c in CAMPOS_CAT) agrega(CAMPOS_CAT[c], t[c]); }
+  for (const p of productos) {
+    agrega('referencia', p.ref); agrega('clasificacion_pnc', p.clasificacion); agrega('accion_fisica', p.accion_fisica);
+    agrega('bodega', p.bodega_origen); agrega('bodega', p.bodega_destino); agrega('responsable_pnc', p.responsable);
+  }
+  for (const c of cartera) agrega('estado_cartera', c.estado);
+  for (const t of tickets) if (!t.historico) agrega('deduccion_estado', t.deduccion_estado);
+  const catalogos = [];
+  for (const tipo in cat) [...cat[tipo].values()].sort((a, b) => a.localeCompare(b, 'es')).forEach((valor, i) => catalogos.push({ tipo, valor, activo: true, orden: i }));
+
+  return { tickets, productos, cartera, catalogos, avisos, resumen: { tickets: tickets.length - historicos, historicos, productos: productos.length, cartera: cartera.length, catalogos: catalogos.length } };
+}
+if (typeof module !== 'undefined') module.exports = { leerLibroTickets };
+
+</script>
+<script>
+/* ===================== Configuración ===================== */
+const CFG = { url: 'https://huaamqbcetrhrwgevuet.supabase.co', key: 'sb_publishable_Li0rS4H_ofJhuC0yncIkLA_2TxrFMKz' };
+const ESTADOS = ['En revisión', 'Resuelta', 'Descartada'];
+const ROLES = { admin: 'Administrador', agente: 'Agente', consulta: 'Solo consulta' };
+const SECC = [['general', 'Reporte'], ['cliente', 'Cliente'], ['problema', 'Problema'], ['motivo', 'Motivo'], ['solucion', 'Solución'], ['docs', 'Guías, pedido y documentos'], ['deduccion', 'Deducción']];
+const TF = [
+  { k: 'fecha_reporte', l: 'Fecha del reporte', t: 'date', s: 'general', w: 3, req: 1 },
+  { k: 'estado', l: 'Estado', t: 'sel', opts: ESTADOS, s: 'general', w: 3 },
+  { k: 'impacto', l: 'Impacto', t: 'cat', cat: 'impacto', s: 'general', w: 3 },
+  { k: 'tipo', l: 'Tipo', t: 'cat', cat: 'tipo', s: 'general', w: 3 },
+  { k: 'cliente_identificacion', l: 'Identificación (CC/NIT)', s: 'cliente', w: 4, req: 1 },
+  { k: 'cliente_nombre', l: 'Nombre', s: 'cliente', w: 4, req: 1 },
+  { k: 'cliente_whatsapp', l: 'WhatsApp', s: 'cliente', w: 4, req: 1 },
+  { k: 'categoria', l: 'Categoría del problema', t: 'cat', cat: 'problema', s: 'problema', w: 12, req: 1 },
+  { k: 'descripcion', l: 'Descripción', t: 'area', s: 'problema', w: 12, req: 1 },
+  { k: 'evidencias', l: 'Fotos o videos (enlaces)', t: 'area', s: 'problema', w: 12 },
+  { k: 'motivo', l: 'Categoría del motivo', t: 'cat', cat: 'motivo', s: 'motivo', w: 12, req: 1 },
+  { k: 'explicacion', l: 'Explicación', t: 'area', s: 'motivo', w: 12 },
+  { k: 'area', l: 'Área', t: 'cat', cat: 'area', s: 'motivo', w: 6, req: 1 },
+  { k: 'responsable', l: 'Responsable', t: 'cat', cat: 'responsable', s: 'motivo', w: 6, req: 1 },
+  { k: 'solucion1', l: 'Solución', t: 'cat', cat: 'solucion', s: 'solucion', w: 4, req: 1 },
+  { k: 'solucion2', l: 'Solución 2', t: 'cat', cat: 'solucion', s: 'solucion', w: 4 },
+  { k: 'solucion3', l: 'Solución 3', t: 'cat', cat: 'solucion', s: 'solucion', w: 4 },
+  { k: 'solucion_argumento', l: 'Argumento de la solución', t: 'area', s: 'solucion', w: 12 },
+  { k: 'observacion', l: 'Observación / seguimiento', t: 'area', s: 'solucion', w: 12 },
+  { k: 'envio1', l: 'Guía envío 1', s: 'docs', w: 4 }, { k: 'envio2', l: 'Guía envío 2', s: 'docs', w: 4 }, { k: 'envio3', l: 'Guía envío 3', s: 'docs', w: 4 },
+  { k: 'pedido1', l: 'Pedido 1', s: 'docs', w: 4 }, { k: 'factura1', l: 'Factura 1', s: 'docs', w: 4 }, { k: 'pedido2', l: 'Pedido 2', s: 'docs', w: 4 },
+  { k: 'nota_credito', l: 'Nota crédito', s: 'docs', w: 4 }, { k: 'saldo_nc', l: 'Saldo NC (sin IVA)', t: 'num', s: 'docs', w: 4 }, { k: 'cupon', l: 'Cupón', s: 'docs', w: 4 },
+  { k: 'deduccion_concepto', l: 'Concepto', s: 'deduccion', w: 6 },
+  { k: 'deduccion_valor', l: 'Valor', t: 'num', s: 'deduccion', w: 3 },
+  { k: 'deduccion_estado', l: 'Estado de la deducción', t: 'dl', cat: 'deduccion_estado', s: 'deduccion', w: 3 },
+];
+const PF = [
+  { k: 'ticket_id', l: 'Ticket (NL…)', w: 4, req: 1 }, { k: 'ref', l: 'Referencia', t: 'dl', cat: 'referencia', w: 4 }, { k: 'gramaje', l: 'Gramaje (kg)', t: 'num', w: 4 },
+  { k: 'cantidad', l: 'Cantidad', t: 'num', w: 4 }, { k: 'lote', l: 'Lote', w: 8 },
+  { k: 'clasificacion', l: 'Clasificación', t: 'dl', cat: 'clasificacion_pnc', w: 6 }, { k: 'accion_fisica', l: 'Acción física', t: 'dl', cat: 'accion_fisica', w: 6 },
+  { k: 'responsable', l: 'Responsable', t: 'dl', cat: 'responsable_pnc', w: 4 }, { k: 'bodega_origen', l: 'Bodega origen', t: 'dl', cat: 'bodega', w: 4 }, { k: 'bodega_destino', l: 'Bodega destino', t: 'dl', cat: 'bodega', w: 4 },
+  { k: 'origen_doc', l: 'Factura de origen: doc', t: 'dl', opts: ['FV', 'PV', 'DP', 'TR', 'NC'], w: 3 }, { k: 'origen_num', l: 'Número', w: 3 },
+  { k: 'destino_doc', l: 'Traslado o NC: doc', t: 'dl', opts: ['NC', 'TR'], w: 3 }, { k: 'destino_num', l: 'Número', w: 3 },
+  { k: 'evidencia', l: 'Imagen o video (enlace)', t: 'area', w: 12 },
+];
+const CF = [
+  { k: 'nombre', l: 'Nombre', w: 6, req: 1 }, { k: 'cedula', l: 'Cédula / NIT', w: 3 }, { k: 'factura', l: 'Factura', w: 3 },
+  { k: 'fecha_factura', l: 'Fecha factura', t: 'date', w: 3 }, { k: 'representante', l: 'Representante', w: 5 }, { k: 'importe', l: 'Importe vencimiento', t: 'num', w: 4 },
+  { k: 'novedad', l: 'Novedad contabilidad', t: 'area', w: 12 },
+  { k: 'estado', l: 'Estado', t: 'dl', cat: 'estado_cartera', opts: ['En revisión', 'Resuelto', 'Cobrar'], w: 4 }, { k: 'revisado_por', l: 'Revisado por (servicio al cliente)', w: 4 }, { k: 'fecha_revision', l: 'Fecha revisión', t: 'date', w: 4 },
+  { k: 'observaciones', l: 'Observaciones servicio al cliente', t: 'area', w: 12 }, { k: 'accion', l: 'Acción / solución aplicada', t: 'area', w: 12 },
+  { k: 'comprobante', l: 'Comprobante (enlace)', w: 8 }, { k: 'fecha_solucion', l: 'Fecha solución', t: 'date', w: 4 },
+];
+const TIPOS_CAT = { problema: 'Categorías de problema', motivo: 'Categorías de motivo', solucion: 'Soluciones', area: 'Áreas', responsable: 'Responsables', tipo: 'Tipos', impacto: 'Impacto', referencia: 'Referencias de producto', clasificacion_pnc: 'Clasificación de producto no conforme', accion_fisica: 'Acción física', bodega: 'Bodegas', responsable_pnc: 'Responsables (productos)', deduccion_estado: 'Estados de deducción', estado_cartera: 'Estados de cartera' };
+const ETQ = Object.fromEntries(TF.map((f) => [f.k, f.l]));
+
+/* ===================== Utilidades ===================== */
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected' || k === 'type' || k === 'placeholder' || k === 'title' || k === 'href' || k === 'target' || k === 'rel') e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+const $ = (s) => document.querySelector(s);
+const norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const hoy = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fFecha = (s) => { if (!s) return '—'; const [y, m, d] = String(s).slice(0, 10).split('-'); return +d + ' ' + MESES[+m - 1] + ' ' + y; };
+const fHora = (s) => { if (!s) return ''; const d = new Date(s); return fFecha(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString()) + ', ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }); };
+const fMes = (ym) => { const [y, m] = ym.split('-'); return MESES[+m - 1] + ' ' + y; };
+const fNum = (n) => (n == null || n === '' ? '—' : Number(n).toLocaleString('es-CO'));
+const fPeso = (n) => (n == null || n === '' ? '—' : '$ ' + Math.round(Number(n)).toLocaleString('es-CO'));
+const dias = (a, b) => (a ? Math.round((new Date(b || hoy()) - new Date(a)) / 86400000) : null);
+const vacio = (v) => v == null || String(v).trim() === '';
+function toast(msg, tipo) {
+  const t = h('div', { class: 'toast ' + (tipo || ''), role: 'status' }, msg);
+  $('#toasts').append(t); setTimeout(() => t.remove(), tipo === 'err' ? 7000 : 3500);
+}
+const errMsg = (e) => {
+  const m = String((e && e.message) || e);
+  if (/Invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+  if (/row-level security|permission denied/i.test(m)) return 'Tu usuario no tiene permiso para hacer este cambio.';
+  if (/duplicate key/i.test(m)) return 'Ya existe un registro con ese identificador.';
+  if (/New password should be different/i.test(m)) return 'La nueva contraseña debe ser distinta a la actual.';
+  return m;
+};
+async function intenta(fn, btn) {
+  if (btn) btn.disabled = true;
+  try { return await fn(); } catch (e) { console.error(e); toast(errMsg(e), 'err'); } finally { if (btn) btn.disabled = false; }
+}
+function enlaces(texto) {
+  if (vacio(texto)) return null;
+  return String(texto).split(/\s+/).filter(Boolean).map((p) => /^https?:\/\//i.test(p) ? h('a', { href: p, target: '_blank', rel: 'noopener noreferrer' }, 'Abrir evidencia ↗') : p + ' ').flatMap((x) => [x, ' ']);
+}
+
+/* ===================== Acceso a datos (Supabase) ===================== */
+function crearApi() {
+  const sb = window.supabase.createClient(CFG.url, CFG.key);
+  const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };
+  return {
+    estadoInicial: async () => ok(await sb.rpc('estado_inicial')),
+    configurar: async (c, e, p, n) => ok(await sb.rpc('configurar_primer_admin', { p_codigo: c, p_email: e, p_password: p, p_nombre: n })),
+    entrar: async (e, p) => ok(await sb.auth.signInWithPassword({ email: e, password: p })),
+    salir: async () => { await sb.auth.signOut(); },
+    cambiarClave: async (p) => ok(await sb.auth.updateUser({ password: p })),
+    perfilActual: async () => {
+      const s = (await sb.auth.getSession()).data.session;
+      if (!s) return null;
+      const p = ok(await sb.from('perfiles').select('*').eq('id', s.user.id).maybeSingle());
+      if (!p || !p.activo) { await sb.auth.signOut(); throw new Error('Tu usuario está desactivado. Pide a un administrador que lo active.'); }
+      return p;
+    },
+    todos: async (tabla, desde) => {
+      const out = [];
+      for (let from = 0; ; from += 1000) {
+        let q = sb.from(tabla).select('*').order('id').range(from, from + 999);
+        if (desde) q = q.gt('actualizado_en', desde);
+        const d = ok(await q); out.push(...d);
+        if (d.length < 1000) break;
+      }
+      return out;
+    },
+    uno: async (tabla, id) => ok(await sb.from(tabla).select('*').eq('id', id).maybeSingle()),
+    insertar: async (tabla, fila) => ok(await sb.from(tabla).insert(fila).select().single()),
+    actualizar: async (tabla, id, version, cambios) => {
+      const d = ok(await sb.from(tabla).update(cambios).eq('id', id).eq('version', version).select());
+      if (!d.length) throw Object.assign(new Error('Otra persona modificó este registro.'), { conflicto: true });
+      return d[0];
+    },
+    modificar: async (tabla, id, cambios) => ok(await sb.from(tabla).update(cambios).eq('id', id).select()),
+    borrar: async (tabla, id) => { const d = ok(await sb.from(tabla).delete().eq('id', id).select()); if (!d.length) throw new Error('No se pudo eliminar (sin permiso o ya no existe).'); },
+    lote: async (tabla, filas, conflicto, prog) => {
+      for (let i = 0; i < filas.length; i += 200) {
+        const parte = filas.slice(i, i + 200);
+        ok(conflicto ? await sb.from(tabla).upsert(parte, { onConflict: conflicto, ignoreDuplicates: true }) : await sb.from(tabla).insert(parte));
+        if (prog) prog(Math.min(i + 200, filas.length), filas.length);
+      }
+    },
+    eventos: async (id) => ok(await sb.from('eventos').select('*').eq('ticket_id', id).order('fecha', { ascending: false }).limit(300)),
+    nota: async (id, texto) => ok(await sb.from('eventos').insert({ ticket_id: id, nota: texto, accion: 'nota' }).select().single()),
+    rpc: async (n, a) => ok(await sb.rpc(n, a)),
+  };
+}
+let api;
+
+/* ===================== Estado ===================== */
+const S = { perfil: null, tickets: new Map(), productos: new Map(), cartera: new Map(), catalogos: [], perfiles: [], vista: 'pendientes', f: {}, marca: {}, ultima: null, sucio: false };
+let IDX = { clientes: new Map(), prod: new Map(), areaPorMotivo: new Map() };
+const puedeEditar = () => S.perfil && (S.perfil.rol === 'admin' || S.perfil.rol === 'agente');
+const esAdmin = () => S.perfil && S.perfil.rol === 'admin';
+const faltantes = (t) => TF.filter((f) => f.req && vacio(t[f.k]));
+const esPendiente = (t) => !t.historico && (t.estado === 'En revisión' || faltantes(t).length > 0);
+const claveCliente = (t) => (!vacio(t.cliente_identificacion) ? 'id:' + String(t.cliente_identificacion).trim() : !vacio(t.cliente_whatsapp) ? 'wa:' + String(t.cliente_whatsapp).trim() : !vacio(t.cliente_nombre) ? 'n:' + norm(t.cliente_nombre) : null);
+function reindexar() {
+  const cl = new Map(), pr = new Map(), am = new Map();
+  for (const t of S.tickets.values()) {
+    const k = claveCliente(t);
+    if (k) { let c = cl.get(k); if (!c) cl.set(k, (c = { k, tickets: [] })); c.tickets.push(t); }
+    if (t.motivo && t.area) { let m = am.get(t.motivo); if (!m) am.set(t.motivo, (m = {})); m[t.area] = (m[t.area] || 0) + 1; }
+  }
+  for (const c of cl.values()) {
+    c.tickets.sort((a, b) => String(b.fecha_reporte || '').localeCompare(String(a.fecha_reporte || '')) || (b.num || 0) - (a.num || 0));
+    const u = c.tickets.find((t) => !vacio(t.cliente_nombre)) || c.tickets[0];
+    c.nombre = u.cliente_nombre; c.ident = (c.tickets.find((t) => !vacio(t.cliente_identificacion)) || {}).cliente_identificacion || null;
+    c.whatsapp = (c.tickets.find((t) => !vacio(t.cliente_whatsapp)) || {}).cliente_whatsapp || null;
+    c.abiertos = c.tickets.filter((t) => t.estado === 'En revisión' && !t.historico).length;
+    c.busca = norm([c.nombre, c.ident, c.whatsapp].join(' '));
+  }
+  for (const p of S.productos.values()) { if (!p.ticket_id) continue; let a = pr.get(p.ticket_id); if (!a) pr.set(p.ticket_id, (a = [])); a.push(p); }
+  IDX = { clientes: cl, prod: pr, areaPorMotivo: am };
+}
+const opcionesCat = (tipo, actual) => {
+  const o = S.catalogos.filter((c) => c.tipo === tipo && c.activo).map((c) => c.valor).sort((a, b) => a.localeCompare(b, 'es'));
+  if (!vacio(actual) && !o.includes(actual)) o.unshift(actual);
+  return o;
+};
+function marcaMax(mapa) { let m = null; for (const r of mapa.values()) if (!m || r.actualizado_en > m) m = r.actualizado_en; return m; }
+async function cargarTodo() {
+  const [t, p, c, cat, per] = await Promise.all([api.todos('tickets'), api.todos('productos'), api.todos('cartera'), api.todos('catalogos'), api.todos('perfiles')]);
+  S.tickets = new Map(t.map((r) => [r.id, r])); S.productos = new Map(p.map((r) => [r.id, r])); S.cartera = new Map(c.map((r) => [r.id, r]));
+  S.catalogos = cat; S.perfiles = per; S.ultima = new Date(); reindexar();
+}
+async function sincronizar(silencio) {
+  try {
+    let n = 0;
+    for (const tabla of ['tickets', 'productos', 'cartera']) {
+      const desde = marcaMax(S[tabla]);
+      const filas = desde ? await api.todos(tabla, desde) : await api.todos(tabla);
+      for (const r of filas) { S[tabla].set(r.id, r); n++; }
+    }
+    S.ultima = new Date();
+    if (n) { reindexar(); if (document.querySelector('.velo')) S.sucio = true; else pintar(); } else pintarSync();
+    if (!silencio) toast(n ? n + ' registros actualizados' : 'Todo está al día', 'ok');
+  } catch (e) { if (!silencio) toast(errMsg(e), 'err'); }
+}
+
+/* ===================== Componentes ===================== */
+function modal(titulo, cuerpo, opc = {}) {
+  const cerrar = () => { velo.remove(); document.removeEventListener('keydown', esc); if (opc.alCerrar) opc.alCerrar(); if (S.sucio && !document.querySelector('.velo')) { S.sucio = false; pintar(); } };
+  const esc = (e) => { if (e.key === 'Escape' && velo === [...document.querySelectorAll('.velo')].pop()) cerrar(); };
+  const pie = opc.pie ? h('footer', null, opc.pie) : null;
+  const velo = h('div', { class: 'velo', onmousedown: (e) => { if (e.target === velo && !opc.fijo) cerrar(); } },
+    h('div', { class: 'modal' + (opc.ancho ? ' ancho' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': typeof titulo === 'string' ? titulo : 'Detalle' },
+      h('header', null, typeof titulo === 'string' ? h('h2', null, titulo) : titulo, h('span', { class: 'sp' }), h('button', { class: 'x', 'aria-label': 'Cerrar', onclick: cerrar }, '×')),
+      h('div', { class: 'cuerpo' }, cuerpo), pie));
+  document.body.append(velo); document.addEventListener('keydown', esc);
+  const foco = velo.querySelector('input,select,textarea'); if (foco && opc.foco !== false) foco.focus();
+  return { cerrar, velo };
+}
+let dlSeq = 0;
+function campo(f, valor, soloLectura) {
+  let inp; const actual = valor == null ? '' : valor;
+  if (f.t === 'area') inp = h('textarea', { rows: 2 }, String(actual));
+  else if (f.t === 'sel' || f.t === 'cat') {
+    const o = f.t === 'cat' ? opcionesCat(f.cat, actual) : f.opts;
+    inp = h('select', null, f.t === 'cat' ? h('option', { value: '' }, '— Seleccionar —') : null, o.map((v) => h('option', { value: v, selected: v === actual }, v)));
+  } else if (f.t === 'dl') {
+    const id = 'dl' + ++dlSeq; const o = [...new Set([...(f.opts || []), ...(f.cat ? opcionesCat(f.cat) : [])])];
+    inp = h('input', { value: String(actual), list: id, autocomplete: 'off' });
+    inp._dl = h('datalist', { id }, o.map((v) => h('option', { value: v })));
+  } else inp = h('input', { type: f.t === 'date' ? 'date' : 'text', value: String(actual), inputmode: f.t === 'num' ? 'decimal' : null, autocomplete: 'off' });
+  if (soloLectura) inp.disabled = true;
+  const lab = h('label', { class: 'c w' + (f.w || 12) }, h('span', null, f.l, f.req ? h('span', { class: 'req', title: 'Necesario para considerar el ticket completo' }, ' *') : null), inp, inp._dl);
+  return { lab, inp, f };
+}
+function leerCampo(c) {
+  const v = c.inp.value.trim();
+  if (v === '') return null;
+  if (c.f.t === 'num') { const n = Number(v.replace(/[^\d.,-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(n) ? n : null; }
+  return v;
+}
+function tabla(cols, filas, alClic, vacioMsg) {
+  if (!filas.length) return h('div', { class: 'tw' }, h('div', { class: 'vacio' }, vacioMsg || 'No hay registros con estos filtros.'));
+  return h('div', { class: 'tw' }, h('table', null,
+    h('thead', null, h('tr', null, cols.map((c) => h('th', { class: c.c && c.c.includes('num') ? 'num' : null }, c.l)))),
+    h('tbody', null, filas.map((r) => h('tr', { class: alClic ? 'clic' : null, tabindex: alClic ? 0 : null, onclick: alClic ? () => alClic(r) : null, onkeydown: alClic ? (e) => { if (e.key === 'Enter') alClic(r); } : null }, cols.map((c) => h('td', { class: c.c || null }, c.f(r))))))));
+}
+function paginar(lista, clave, porPag = 50) {
+  const f = S.f[clave]; const total = Math.max(1, Math.ceil(lista.length / porPag));
+  if (f.pag >= total) f.pag = 0;
+  const parte = lista.slice(f.pag * porPag, f.pag * porPag + porPag);
+  const pie = h('div', { class: 'pag' }, lista.length.toLocaleString('es-CO') + ' registros',
+    total > 1 ? [h('button', { class: 'btn sm', disabled: f.pag === 0, onclick: () => { f.pag--; pintar(); } }, '‹ Anterior'), 'Página ' + (f.pag + 1) + ' de ' + total, h('button', { class: 'btn sm', disabled: f.pag >= total - 1, onclick: () => { f.pag++; pintar(); } }, 'Siguiente ›')] : null);
+  return { parte, pie };
+}
+const chipEstado = (t) => h('span', { class: 'chip ' + (t.estado === 'Resuelta' ? 'ok' : t.estado === 'En revisión' ? 'rev' : 'des') }, t.estado);
+function filtro(clave, k, tipo, etiqueta, opciones) {
+  const f = S.f[clave]; let foco = false;
+  const cambio = (e) => { f[k] = tipo === 'chk' ? e.target.checked : e.target.value; f.pag = 0; pintar(); if (tipo === 'q') { const n = document.querySelector('[data-f="' + clave + k + '"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } };
+  if (tipo === 'q') return h('input', { class: 'g', type: 'search', placeholder: etiqueta, value: f[k] || '', 'data-f': clave + k, 'aria-label': etiqueta, oninput: cambio });
+  if (tipo === 'chk') return h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!f[k], onchange: cambio }), etiqueta);
+  if (tipo === 'sel') return h('select', { 'aria-label': etiqueta, onchange: cambio }, h('option', { value: '' }, etiqueta + ': todos'), opciones.map((o) => h('option', { value: o, selected: f[k] === o }, o)));
+  return h('label', { class: 'c' }, etiqueta, h('input', { type: tipo, value: f[k] || '', onchange: cambio }));
+}
+const distintos = (it, fn) => [...new Set([...it].map(fn).filter((v) => !vacio(v)))].sort((a, b) => String(a).localeCompare(String(b), 'es'));
+function barras(pares, max) {
+  if (!pares.length) return h('div', { class: 'mut' }, 'Sin datos en el periodo.');
+  const top = max || Math.max(...pares.map((p) => p[1])); const tot = pares.reduce((s, p) => s + p[1], 0);
+  return h('div', { class: 'barras' }, pares.map(([l, v, extra]) => [h('div', { class: 't', title: l }, l), h('div', null, h('div', { class: 'b', style: 'width:' + Math.max(1, (v / top) * 100) + '%' })), h('div', { class: 'v' }, extra || fNum(v) + (max ? '' : ' · ' + Math.round((v / tot) * 100) + '%'))]));
+}
+const contar = (lista, fn, n = 10) => { const m = new Map(); for (const x of lista) { const k = fn(x); if (vacio(k)) continue; m.set(k, (m.get(k) || 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n); };
+
+/* ===================== Ticket ===================== */
+function itemTicket(t, alAbrir) {
+  return h('div', { class: 'item clic', tabindex: 0, onclick: () => alAbrir(t), onkeydown: (e) => { if (e.key === 'Enter') alAbrir(t); } },
+    h('div', { class: 'l1' }, h('b', null, t.id), h('span', null, t.historico ? h('span', { class: 'chip hist' }, 'Histórico') : null, chipEstado(t))),
+    h('div', null, t.categoria || 'Sin categoría'), h('div', { class: 'm' }, fFecha(t.fecha_reporte), t.solucion1 ? ' · ' + t.solucion1 : ''));
+}
+function abrirTicket(id, pre) {
+  const nuevo = !id;
+  let t = nuevo ? Object.assign({ estado: 'En revisión', fecha_reporte: hoy() }, pre || {}) : Object.assign({}, S.tickets.get(id));
+  if (!nuevo && !S.tickets.get(id)) return toast('No se encontró el ticket ' + id, 'err');
+  const edita = puedeEditar();
+  const C = {};
+  const form = h('div', null, SECC.map(([s, nombre]) => h('div', { class: 'sec' }, h('h3', null, nombre), h('div', { class: 'grid' }, TF.filter((f) => f.s === s).map((f) => (C[f.k] = campo(f, t[f.k], !edita)).lab)))));
+  if (t.extra && Object.keys(t.extra).length) form.append(h('div', { class: 'sec' }, h('h3', null, 'Datos adicionales del archivo anterior'), h('div', { class: 'card' }, Object.entries(t.extra).map(([k, v]) => h('div', null, h('b', null, k + ': '), /^https?:/.test(v) ? enlaces(v) : String(v))))));
+  const valores = () => Object.fromEntries(TF.map((f) => [f.k, leerCampo(C[f.k])]));
+  const avisoFalta = h('div');
+  const marcarFaltas = () => {
+    const v = valores(); const fa = faltantes(v);
+    TF.forEach((f) => C[f.k].lab.classList.toggle('falta', !!f.req && vacio(v[f.k]) && !nuevo));
+    avisoFalta.replaceChildren(!nuevo && fa.length ? h('div', { class: 'aviso' }, 'Faltan ' + fa.length + ' datos para completar el ticket: ', fa.map((f) => h('span', { class: 'chip falta' }, f.l))) : '');
+  };
+  const evid = h('div', { class: 'mut w12', style: 'margin-top:-6px' });
+  const pintaEvid = () => evid.replaceChildren(...(enlaces(C.evidencias.inp.value) || []));
+  C.evidencias.inp.addEventListener('input', pintaEvid); pintaEvid();
+
+  // ----- panel lateral -----
+  const panel = h('div'); let pest = nuevo ? 'cliente' : 'cliente';
+  const dlNombres = h('datalist', { id: 'dlClientes' });
+  const clienteActual = () => { const v = valores(); return IDX.clientes.get(claveCliente(v)) || null; };
+  const pintaPanel = async () => {
+    const tabs = h('div', { class: 'tabs', role: 'tablist' }, [['cliente', 'Cliente'], ['productos', 'Productos' + (nuevo ? '' : ' (' + (IDX.prod.get(t.id) || []).length + ')')], ['historial', 'Historial']].map(([k, l]) => h('button', { class: pest === k ? 'on' : '', role: 'tab', 'aria-selected': pest === k, onclick: () => { pest = k; pintaPanel(); } }, l)));
+    const cont = h('div');
+    panel.replaceChildren(tabs, cont);
+    if (pest === 'cliente') {
+      const c = clienteActual(); const otros = c ? c.tickets.filter((x) => x.id !== t.id) : [];
+      if (!c || !otros.length) cont.append(h('div', { class: 'mut' }, vacio(C.cliente_identificacion.inp.value) && vacio(C.cliente_nombre.inp.value) ? 'Escribe la identificación o el nombre para ver si el cliente ya tiene tickets.' : 'Este cliente no tiene otros tickets registrados.'));
+      else {
+        const ab = otros.filter((x) => x.estado === 'En revisión' && !x.historico);
+        if (ab.length) cont.append(h('div', { class: 'aviso' }, 'Este cliente tiene ' + ab.length + ' ticket(s) en revisión. Revisa que no sea la misma novedad antes de crear otro.'));
+        cont.append(h('div', { class: 'mut', style: 'margin-bottom:6px' }, otros.length + ' ticket(s) anteriores de ' + (c.nombre || 'este cliente')), ...otros.slice(0, 40).map((x) => itemTicket(x, (y) => abrirTicket(y.id))));
+      }
+    } else if (pest === 'productos') {
+      if (nuevo) return cont.append(h('div', { class: 'mut' }, 'Guarda el ticket para poder agregar los productos afectados.'));
+      const ps = IDX.prod.get(t.id) || [];
+      cont.append(...[ps.length ? ps.map((p) => h('div', { class: 'item clic', tabindex: 0, onclick: () => abrirProducto(p.id, null, pintaPanel), onkeydown: (e) => { if (e.key === 'Enter') abrirProducto(p.id, null, pintaPanel); } },
+        h('div', { class: 'l1' }, h('b', null, (p.ref || 'Sin referencia') + ' × ' + fNum(p.cantidad)), h('span', { class: 'mut' }, p.id)), h('div', null, p.clasificacion || 'Sin clasificación'), h('div', { class: 'm' }, 'Lote ' + (p.lote || '—') + (p.accion_fisica ? ' · ' + p.accion_fisica : '')))) : h('div', { class: 'mut', style: 'margin-bottom:8px' }, 'Sin productos registrados en este ticket.')].flat());
+      if (edita) cont.append(h('button', { class: 'btn', onclick: () => abrirProducto(null, { ticket_id: t.id }, pintaPanel) }, '+ Agregar producto'));
+    } else {
+      if (nuevo) return cont.append(h('div', { class: 'mut' }, 'El historial aparece después de guardar.'));
+      const nota = h('textarea', { rows: 2, placeholder: 'Escribe una nota de seguimiento (llamada, respuesta del cliente, gestión con la transportadora…)', 'aria-label': 'Nota de seguimiento' });
+      const lista = h('div', null, h('div', { class: 'mut' }, 'Cargando…'));
+      if (edita) cont.append(nota, h('div', { class: 'der', style: 'margin:6px 0 12px' }, h('button', { class: 'btn', onclick: (e) => intenta(async () => { if (!nota.value.trim()) return; await api.nota(t.id, nota.value.trim()); nota.value = ''; pintaPanel(); }, e.target) }, 'Agregar nota')));
+      cont.append(lista);
+      const ev = await intenta(() => api.eventos(t.id)) || [];
+      const txtV = (v) => (v == null || v === '' ? '(vacío)' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+      lista.replaceChildren(...ev.map((e) => h('div', { class: 'item' }, h('div', { class: 'l1' }, h('b', null, e.accion === 'nota' ? 'Nota' : e.accion.charAt(0).toUpperCase() + e.accion.slice(1)), h('span', { class: 'm' }, (e.autor || '') + ' · ' + fHora(e.fecha))),
+        e.nota ? h('div', { style: 'white-space:pre-wrap' }, e.nota) : null,
+        e.accion === 'editado' && e.detalle ? Object.entries(e.detalle).map(([k, v]) => h('div', { class: 'm' }, h('b', null, (ETQ[k] || k) + ': '), txtV(v[0]) + ' → ' + txtV(v[1]))) : null,
+        e.accion.startsWith('producto') && e.detalle ? h('div', { class: 'm' }, [e.detalle.id, e.detalle.ref, e.detalle.lote && 'lote ' + e.detalle.lote, e.detalle.cantidad != null && e.detalle.cantidad + ' und'].filter(Boolean).join(' · ')) : null)),
+        h('div', { class: 'm', style: 'padding:6px 2px' }, t.origen === 'excel' ? 'Ticket cargado desde el archivo de Excel. ' : 'Creado por ' + (t.creado_por_nombre || '—') + ' el ' + fHora(t.creado_en) + '. ', t.fecha_cierre ? 'Cerrado el ' + fHora(t.fecha_cierre) + '.' : ''));
+    }
+  };
+
+  // ----- autocompletar cliente y sugerencias -----
+  const completarCliente = (origen) => {
+    const v = valores(); let c = null;
+    if (origen === 'id' && !vacio(v.cliente_identificacion)) c = IDX.clientes.get('id:' + v.cliente_identificacion);
+    if (origen === 'nombre' && !vacio(v.cliente_nombre) && vacio(v.cliente_identificacion)) { const n = norm(v.cliente_nombre); c = [...IDX.clientes.values()].find((x) => norm(x.nombre) === n) || null; }
+    if (c) {
+      if (vacio(C.cliente_nombre.inp.value) && c.nombre) C.cliente_nombre.inp.value = c.nombre;
+      if (vacio(C.cliente_identificacion.inp.value) && c.ident) C.cliente_identificacion.inp.value = c.ident;
+      if (vacio(C.cliente_whatsapp.inp.value) && c.whatsapp) C.cliente_whatsapp.inp.value = c.whatsapp;
+    }
+    if (pest === 'cliente') pintaPanel(); marcarFaltas();
+  };
+  if (edita) {
+    C.cliente_identificacion.inp.addEventListener('change', () => completarCliente('id'));
+    C.cliente_nombre.inp.setAttribute('list', 'dlClientes');
+    C.cliente_nombre.inp.addEventListener('input', () => { const q = norm(C.cliente_nombre.inp.value); dlNombres.replaceChildren(...(q.length < 3 ? [] : [...IDX.clientes.values()].filter((c) => c.nombre && c.busca.includes(q)).slice(0, 12).map((c) => h('option', { value: c.nombre }, (c.ident || '') + ' · ' + c.tickets.length + ' tickets')))); });
+    C.cliente_nombre.inp.addEventListener('change', () => completarCliente('nombre'));
+    C.cliente_whatsapp.inp.addEventListener('change', () => { if (pest === 'cliente') pintaPanel(); });
+    C.motivo.inp.addEventListener('change', () => { const m = IDX.areaPorMotivo.get(C.motivo.inp.value); if (m && vacio(C.area.inp.value)) { const mejor = Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; if ([...C.area.inp.options].some((o) => o.value === mejor)) C.area.inp.value = mejor; } marcarFaltas(); });
+    form.addEventListener('change', marcarFaltas);
+  }
+
+  // ----- guardar -----
+  const guardar = (btn) => intenta(async () => {
+    const v = valores();
+    if (vacio(v.cliente_nombre) && vacio(v.cliente_identificacion)) return toast('Escribe al menos el nombre o la identificación del cliente.', 'err');
+    if (vacio(v.categoria) && vacio(v.descripcion)) return toast('Indica la categoría o la descripción del problema.', 'err');
+    const fa = faltantes(v);
+    if (v.estado === 'Resuelta' && fa.length && !confirm('Vas a marcar el ticket como Resuelta pero faltan estos datos:\n\n• ' + fa.map((f) => f.l).join('\n• ') + '\n\nSeguirá apareciendo en "Pendientes" hasta completarlos. ¿Guardar de todos modos?')) return;
+    if (nuevo) {
+      const r = await api.insertar('tickets', v);
+      S.tickets.set(r.id, r); reindexar(); m.cerrar(); pintar(); toast('Ticket ' + r.id + ' creado', 'ok'); abrirTicket(r.id);
+    } else {
+      const cambios = {}; for (const f of TF) { const a = t[f.k] == null ? null : f.t === 'num' ? Number(t[f.k]) : String(t[f.k]); if (a !== v[f.k]) cambios[f.k] = v[f.k]; }
+      if (!Object.keys(cambios).length) return toast('No hay cambios por guardar.');
+      try {
+        const r = await api.actualizar('tickets', t.id, t.version, cambios);
+        S.tickets.set(r.id, r); t = Object.assign({}, r); reindexar(); S.sucio = true; marcarFaltas(); pintaCab(); if (pest !== 'cliente') pintaPanel(); toast('Cambios guardados', 'ok');
+      } catch (e) {
+        if (!e.conflicto) throw e;
+        const fresco = await api.uno('tickets', t.id);
+        if (!fresco) { toast('Este ticket fue eliminado por otra persona.', 'err'); return m.cerrar(); }
+        S.tickets.set(fresco.id, fresco); t = Object.assign({}, fresco); reindexar();
+        for (const f of TF) if (!(f.k in cambios)) C[f.k].inp.value = fresco[f.k] == null ? '' : fresco[f.k];
+        marcarFaltas(); pintaCab();
+        toast('Otra persona modificó este ticket mientras lo editabas. Se cargaron sus cambios y se conservaron los tuyos: revisa y pulsa Guardar de nuevo.', 'err');
+      }
+    }
+  }, btn);
+  const cab = h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' });
+  const pintaCab = () => cab.replaceChildren(h('h2', null, nuevo ? 'Nuevo ticket' : 'Ticket ' + t.id), nuevo ? '' : chipEstado(t), t.historico ? h('span', { class: 'chip hist' }, 'Histórico') : '', !nuevo && t.fecha_reporte && t.estado === 'En revisión' ? h('span', { class: 'mut' }, dias(t.fecha_reporte) + ' días abierto') : '');
+  pintaCab();
+  const pie = [!nuevo ? h('span', { class: 'mut' }, 'Última modificación: ' + (t.actualizado_por_nombre || '—') + ', ' + fHora(t.actualizado_en)) : null, h('span', { class: 'sp' }),
+    !nuevo && esAdmin() ? h('button', { class: 'btn bad', onclick: (e) => { if (confirm('¿Eliminar definitivamente el ticket ' + t.id + '? Queda registrado en el historial.')) intenta(async () => { await api.borrar('tickets', t.id); S.tickets.delete(t.id); reindexar(); m.cerrar(); pintar(); toast('Ticket eliminado'); }, e.target); } }, 'Eliminar') : null,
+    h('button', { class: 'btn', onclick: () => m.cerrar() }, edita ? 'Cancelar' : 'Cerrar'),
+    edita ? h('button', { class: 'btn pri', onclick: (e) => guardar(e.target) }, nuevo ? 'Crear ticket' : 'Guardar cambios') : null];
+  const m = modal(cab, h('div', null, avisoFalta, h('div', { class: 'dos' }, h('div', null, form, dlNombres), h('div', null, panel))), { ancho: true, pie, fijo: edita, foco: nuevo });
+  C.evidencias.lab.after(evid);
+  marcarFaltas(); pintaPanel();
+}
+
+/* ===================== Registro genérico (productos, cartera) ===================== */
+function abrirRegistro(tabla, campos, fila, titulo, alGuardar, extraValida) {
+  const nuevo = !fila.id; const edita = puedeEditar(); const C = {};
+  const form = h('div', { class: 'grid' }, campos.map((f) => (C[f.k] = campo(f, fila[f.k], !edita)).lab));
+  const fin = () => { reindexar(); m.cerrar(); if (alGuardar) alGuardar(); S.sucio = false; pintar(); };
+  const guardar = (btn) => intenta(async () => {
+    const v = Object.fromEntries(campos.map((f) => [f.k, leerCampo(C[f.k])]));
+    const falta = campos.find((f) => f.req && vacio(v[f.k])); if (falta) return toast('Falta: ' + falta.l, 'err');
+    if (extraValida) { const e = extraValida(v); if (e) return toast(e, 'err'); }
+    try { const r = nuevo ? await api.insertar(tabla, v) : await api.actualizar(tabla, fila.id, fila.version, v); S[tabla].set(r.id, r); toast('Guardado', 'ok'); fin(); }
+    catch (e) { if (!e.conflicto) throw e; const fr = await api.uno(tabla, fila.id); if (fr) S[tabla].set(fr.id, fr); toast('Otra persona modificó este registro. Ábrelo de nuevo para ver la versión actual.', 'err'); fin(); }
+  }, btn);
+  const puedeBorrar = !nuevo && (tabla === 'productos' ? edita : esAdmin());
+  const m = modal(titulo, form, { pie: [h('span', { class: 'sp' }), puedeBorrar ? h('button', { class: 'btn bad', onclick: (e) => { if (confirm('¿Eliminar este registro?')) intenta(async () => { await api.borrar(tabla, fila.id); S[tabla].delete(fila.id); toast('Eliminado'); fin(); }, e.target); } }, 'Eliminar') : null, h('button', { class: 'btn', onclick: () => m.cerrar() }, edita ? 'Cancelar' : 'Cerrar'), edita ? h('button', { class: 'btn pri', onclick: (e) => guardar(e.target) }, 'Guardar') : null], fijo: edita });
+}
+function abrirProducto(id, pre, alGuardar) {
+  const fila = id ? S.productos.get(id) : Object.assign({}, pre);
+  abrirRegistro('productos', PF, fila, id ? 'Producto ' + id : 'Nuevo producto no conforme', alGuardar, (v) => { v.ticket_id = String(v.ticket_id).replace(/\s+/g, '').toUpperCase(); return S.tickets.has(v.ticket_id) ? null : 'No existe el ticket ' + v.ticket_id + '. Verifica el número.'; });
+}
+const fechaLote = (l) => { const m = /^(\d{2})(\d{2})(\d{2})/.exec(l || ''); return m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? '20' + m[1] + '-' + m[2] + '-' + m[3] : null; };
+
+/* ===================== Vistas ===================== */
+const VISTAS = {};
+function cab(titulo, sub, ...acc) { return h('div', { class: 'cab' }, h('div', null, h('h1', null, titulo), sub ? h('p', null, sub) : null), h('span', { class: 'sp' }), acc); }
+const colsTicket = (conFaltas) => [
+  { l: 'ID', c: 'nw', f: (t) => [h('b', null, t.id), t.historico ? h('div', null, h('span', { class: 'chip hist' }, 'Histórico')) : null] },
+  { l: 'Fecha', c: 'nw', f: (t) => [fFecha(t.fecha_reporte), t.estado === 'En revisión' && t.fecha_reporte ? h('div', { class: 'sub' }, dias(t.fecha_reporte) + ' días') : null] },
+  { l: 'Cliente', f: (t) => [t.cliente_nombre || '—', h('div', { class: 'sub' }, t.cliente_identificacion || '')] },
+  { l: 'Problema', f: (t) => [t.categoria || '—', h('div', { class: 'sub' }, (t.descripcion || '').slice(0, 90))] },
+  { l: 'Área / responsable', f: (t) => [t.area || '—', h('div', { class: 'sub' }, t.responsable || '')] },
+  conFaltas ? { l: 'Falta por completar', f: (t) => { const fa = faltantes(t); return fa.length ? fa.map((f) => h('span', { class: 'chip falta' }, f.l)) : h('span', { class: 'mut' }, 'Solo falta cerrarlo'); } } : { l: 'Solución', f: (t) => t.solucion1 || '—' },
+  { l: 'Estado', c: 'nw', f: chipEstado },
+];
+const textoBusca = (t) => { if (t._v !== t.version) { t._b = norm([t.id, t.cliente_nombre, t.cliente_identificacion, t.cliente_whatsapp, t.categoria, t.descripcion, t.motivo, t.responsable, t.pedido1, t.pedido2, t.factura1, t.nota_credito, t.cupon, t.envio1, t.envio2, t.envio3, t.observacion].join(' ')); t._v = t.version; } return t._b; };
+const orden = (a, b) => String(b.fecha_reporte || '').localeCompare(String(a.fecha_reporte || '')) || (b.num || 0) - (a.num || 0);
+
+VISTAS.pendientes = () => {
+  const f = (S.f.pendientes = S.f.pendientes || { modo: 'todos', q: '', resp: '', pag: 0 });
+  const act = [...S.tickets.values()].filter((t) => !t.historico);
+  const rev = act.filter((t) => t.estado === 'En revisión'), inc = act.filter((t) => faltantes(t).length), pen = act.filter(esPendiente);
+  const viejos = rev.filter((t) => dias(t.fecha_reporte) > 7);
+  let lista = f.modo === 'rev' ? rev : f.modo === 'inc' ? inc : f.modo === 'viejos' ? viejos : pen;
+  if (f.q) { const q = norm(f.q); lista = lista.filter((t) => textoBusca(t).includes(q)); }
+  if (f.resp) lista = lista.filter((t) => t.responsable === f.resp);
+  lista = lista.slice().sort((a, b) => String(a.fecha_reporte || '9').localeCompare(String(b.fecha_reporte || '9')));
+  const k = (modo, n, l) => h('div', { class: 'kpi clic' + (f.modo === modo ? ' on' : ''), tabindex: 0, role: 'button', onclick: () => { f.modo = modo; f.pag = 0; pintar(); }, onkeydown: (e) => { if (e.key === 'Enter') { f.modo = modo; pintar(); } } }, h('b', null, fNum(n)), h('span', null, l));
+  const p = paginar(lista, 'pendientes');
+  return [cab('Pendientes', 'Tickets que siguen en revisión o que quedaron con datos sin completar. Los más antiguos primero.'),
+    h('div', { class: 'kpis' }, k('todos', pen.length, 'Pendientes en total'), k('rev', rev.length, 'En revisión'), k('viejos', viejos.length, 'En revisión hace más de 7 días'), k('inc', inc.length, 'Con datos incompletos')),
+    h('div', { class: 'filtros' }, filtro('pendientes', 'q', 'q', 'Buscar en pendientes…'), filtro('pendientes', 'resp', 'sel', 'Responsable', distintos(pen, (t) => t.responsable))),
+    tabla(colsTicket(true), p.parte, (t) => abrirTicket(t.id), 'No hay tickets pendientes. ¡Todo al día!'), p.pie];
+};
+
+VISTAS.tickets = () => {
+  const f = (S.f.tickets = S.f.tickets || { q: '', estado: '', categoria: '', area: '', responsable: '', desde: '', hasta: '', hist: false, pag: 0 });
+  const todos = [...S.tickets.values()];
+  let lista = todos.filter((t) => (f.hist || !t.historico) && (!f.estado || t.estado === f.estado) && (!f.categoria || t.categoria === f.categoria) && (!f.area || t.area === f.area) && (!f.responsable || t.responsable === f.responsable) && (!f.desde || (t.fecha_reporte || '') >= f.desde) && (!f.hasta || (t.fecha_reporte || '9') <= f.hasta));
+  if (f.q) { const pal = norm(f.q).split(/\s+/).filter(Boolean); lista = lista.filter((t) => { const b = textoBusca(t); return pal.every((p) => b.includes(p)); }); }
+  lista.sort(orden);
+  const base = todos.filter((t) => f.hist || !t.historico); const p = paginar(lista, 'tickets');
+  return [cab('Tickets', 'Todas las novedades registradas. Busca por ID, cliente, cédula, WhatsApp, pedido, guía, cupón o nota crédito.'),
+    h('div', { class: 'filtros' }, filtro('tickets', 'q', 'q', 'Buscar…'), filtro('tickets', 'estado', 'sel', 'Estado', ESTADOS), filtro('tickets', 'categoria', 'sel', 'Categoría', distintos(base, (t) => t.categoria)), filtro('tickets', 'area', 'sel', 'Área', distintos(base, (t) => t.area)), filtro('tickets', 'responsable', 'sel', 'Responsable', distintos(base, (t) => t.responsable)), filtro('tickets', 'desde', 'date', 'Desde'), filtro('tickets', 'hasta', 'date', 'Hasta'), filtro('tickets', 'hist', 'chk', 'Incluir anteriores a agosto 2025')),
+    tabla(colsTicket(false), p.parte, (t) => abrirTicket(t.id)), p.pie];
+};
+
+VISTAS.clientes = () => {
+  const f = (S.f.clientes = S.f.clientes || { q: '', pag: 0 });
+  let lista = [...IDX.clientes.values()]; if (f.q) { const q = norm(f.q); lista = lista.filter((c) => c.busca.includes(q)); }
+  lista.sort((a, b) => b.tickets.length - a.tickets.length);
+  const p = paginar(lista, 'clientes');
+  return [cab('Clientes', 'Historial de novedades por cliente. Los que más han reportado aparecen primero.'),
+    h('div', { class: 'filtros' }, filtro('clientes', 'q', 'q', 'Buscar por nombre, identificación o WhatsApp…')),
+    tabla([{ l: 'Cliente', f: (c) => c.nombre || '—' }, { l: 'Identificación', c: 'nw', f: (c) => c.ident || '—' }, { l: 'WhatsApp', c: 'nw', f: (c) => c.whatsapp || '—' }, { l: 'Tickets', c: 'num', f: (c) => c.tickets.length }, { l: 'En revisión', c: 'num', f: (c) => c.abiertos || '' }, { l: 'Último reporte', c: 'nw', f: (c) => fFecha(c.tickets[0].fecha_reporte) }, { l: 'Problema más frecuente', f: (c) => (contar(c.tickets, (t) => t.categoria, 1)[0] || ['—'])[0] }], p.parte, abrirCliente), p.pie];
+};
+function abrirCliente(c) {
+  const m = modal(c.nombre || 'Cliente', h('div', null,
+    h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('b', null, c.tickets.length), h('span', null, 'Tickets')), h('div', { class: 'kpi' }, h('b', null, c.abiertos), h('span', null, 'En revisión')), h('div', { class: 'kpi' }, h('b', { style: 'font-size:15px' }, c.ident || '—'), h('span', null, 'Identificación')), h('div', { class: 'kpi' }, h('b', { style: 'font-size:15px' }, c.whatsapp || '—'), h('span', null, 'WhatsApp'))),
+    c.tickets.map((t) => itemTicket(t, (x) => abrirTicket(x.id)))),
+    { pie: [h('span', { class: 'sp' }), puedeEditar() ? h('button', { class: 'btn pri', onclick: () => { m.cerrar(); abrirTicket(null, { cliente_identificacion: c.ident, cliente_nombre: c.nombre, cliente_whatsapp: c.whatsapp }); } }, '+ Nuevo ticket para este cliente') : null] });
+}
+
+VISTAS.productos = () => {
+  const f = (S.f.productos = S.f.productos || { q: '', ref: '', clas: '', desde: '', hasta: '', pag: 0 });
+  const fechaP = (p) => (S.tickets.get(p.ticket_id) || {}).fecha_reporte || '';
+  const todos = [...S.productos.values()];
+  let lista = todos.filter((p) => (!f.ref || p.ref === f.ref) && (!f.clas || p.clasificacion === f.clas) && (!f.desde || fechaP(p) >= f.desde) && (!f.hasta || (fechaP(p) || '9') <= f.hasta));
+  if (f.q) { const q = norm(f.q); lista = lista.filter((p) => norm([p.id, p.ticket_id, p.lote, p.ref, p.clasificacion, (S.tickets.get(p.ticket_id) || {}).cliente_nombre, p.origen_num, p.destino_num].join(' ')).includes(q)); }
+  lista.sort((a, b) => fechaP(b).localeCompare(fechaP(a)) || (b.num || 0) - (a.num || 0));
+  const p = paginar(lista, 'productos');
+  return [cab('Productos no conformes', 'Líneas de producto afectadas por cada ticket, con lote y trazabilidad.', puedeEditar() ? h('button', { class: 'btn pri', onclick: () => abrirProducto(null, {}) }, '+ Nuevo producto') : null),
+    h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('b', null, fNum(lista.length)), h('span', null, 'Líneas (según filtros)')), h('div', { class: 'kpi' }, h('b', null, fNum(lista.reduce((s, x) => s + (Number(x.cantidad) || 0), 0))), h('span', null, 'Unidades')), h('div', { class: 'kpi' }, h('b', null, fNum(new Set(lista.map((x) => x.lote).filter(Boolean)).size)), h('span', null, 'Lotes distintos'))),
+    h('div', { class: 'filtros' }, filtro('productos', 'q', 'q', 'Buscar por lote, ticket, cliente o documento…'), filtro('productos', 'ref', 'sel', 'Referencia', distintos(todos, (x) => x.ref)), filtro('productos', 'clas', 'sel', 'Clasificación', distintos(todos, (x) => x.clasificacion)), filtro('productos', 'desde', 'date', 'Desde'), filtro('productos', 'hasta', 'date', 'Hasta')),
+    tabla([{ l: 'ID', c: 'nw', f: (x) => h('b', null, x.id) }, { l: 'Fecha', c: 'nw', f: (x) => fFecha(fechaP(x)) }, { l: 'Ticket / cliente', f: (x) => [x.ticket_id || '—', h('div', { class: 'sub' }, (S.tickets.get(x.ticket_id) || {}).cliente_nombre || '')] }, { l: 'Ref.', c: 'nw', f: (x) => x.ref || '—' }, { l: 'Cant.', c: 'num', f: (x) => fNum(x.cantidad) }, { l: 'Lote', c: 'nw', f: (x) => [x.lote || '—', fechaLote(x.lote) ? h('div', { class: 'sub' }, fFecha(fechaLote(x.lote))) : null] }, { l: 'Clasificación', f: (x) => x.clasificacion || '—' }, { l: 'Acción física', f: (x) => x.accion_fisica || '—' }, { l: 'Bodega', c: 'nw', f: (x) => (x.bodega_origen || '—') + ' → ' + (x.bodega_destino || '—') }, { l: 'Documentos', c: 'nw', f: (x) => [[x.origen_doc, x.origen_num].filter(Boolean).join(' '), h('div', { class: 'sub' }, [x.destino_doc, x.destino_num].filter(Boolean).join(' '))] }], p.parte, (x) => abrirProducto(x.id)), p.pie];
+};
+
+VISTAS.cartera = () => {
+  const f = (S.f.cartera = S.f.cartera || { q: '', estado: '', pag: 0 });
+  const todos = [...S.cartera.values()];
+  let lista = todos.filter((c) => !f.estado || c.estado === f.estado);
+  if (f.q) { const q = norm(f.q); lista = lista.filter((c) => norm([c.nombre, c.cedula, c.factura, c.representante, c.novedad].join(' ')).includes(q)); }
+  lista.sort((a, b) => String(b.fecha_factura || '').localeCompare(String(a.fecha_factura || '')));
+  const ab = todos.filter((c) => !/^resuel/i.test(c.estado || '')); const p = paginar(lista, 'cartera');
+  return [cab('Cartera', 'Novedades de cartera que contabilidad reporta a servicio al cliente.', puedeEditar() ? h('button', { class: 'btn pri', onclick: () => abrirRegistro('cartera', CF, { estado: 'En revisión' }, 'Nueva novedad de cartera') }, '+ Nueva novedad') : null),
+    h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('b', null, todos.length), h('span', null, 'Novedades')), h('div', { class: 'kpi' }, h('b', null, ab.length), h('span', null, 'Sin resolver')), h('div', { class: 'kpi' }, h('b', null, fPeso(ab.reduce((s, c) => s + (Number(c.importe) || 0), 0))), h('span', null, 'Importe sin resolver'))),
+    h('div', { class: 'filtros' }, filtro('cartera', 'q', 'q', 'Buscar por cliente, cédula o factura…'), filtro('cartera', 'estado', 'sel', 'Estado', distintos(todos, (c) => c.estado))),
+    tabla([{ l: 'Cliente', f: (c) => [c.nombre || '—', h('div', { class: 'sub' }, c.cedula || '')] }, { l: 'Factura', c: 'nw', f: (c) => [c.factura || '—', h('div', { class: 'sub' }, fFecha(c.fecha_factura))] }, { l: 'Importe', c: 'num', f: (c) => fPeso(c.importe) }, { l: 'Representante', f: (c) => c.representante || '—' }, { l: 'Novedad', f: (c) => c.novedad || '—' }, { l: 'Acción / solución', f: (c) => c.accion || '—' }, { l: 'Días', c: 'num', f: (c) => { const d = dias(c.fecha_factura, c.fecha_solucion); return d == null ? '—' : d; } }, { l: 'Estado', c: 'nw', f: (c) => h('span', { class: 'chip ' + (/^resuel/i.test(c.estado || '') ? 'ok' : 'rev') }, c.estado || '—') }], p.parte, (c) => abrirRegistro('cartera', CF, c, 'Novedad de cartera · ' + (c.nombre || ''))), p.pie];
+};
+
+VISTAS.deducciones = () => {
+  const f = (S.f.deducciones = S.f.deducciones || { q: '', estado: '', pag: 0 });
+  const todos = [...S.tickets.values()].filter((t) => Number(t.deduccion_valor) > 0 || !vacio(t.deduccion_concepto));
+  let lista = todos.filter((t) => !f.estado || (t.deduccion_estado || 'Sin estado') === f.estado);
+  if (f.q) { const q = norm(f.q); lista = lista.filter((t) => norm([t.id, t.responsable, t.deduccion_concepto, t.cliente_nombre].join(' ')).includes(q)); }
+  lista.sort(orden);
+  const porEstado = new Map(); for (const t of todos) { const k = t.deduccion_estado || 'Sin estado'; porEstado.set(k, (porEstado.get(k) || 0) + (Number(t.deduccion_valor) || 0)); }
+  const p = paginar(lista, 'deducciones');
+  return [cab('Deducciones', 'Valores a descontar a los responsables por cada novedad. Se editan dentro del ticket.'),
+    h('div', { class: 'dash', style: 'margin-bottom:14px' }, h('div', { class: 'card' }, h('h2', null, 'Valor por estado'), barras([...porEstado.entries()].sort((a, b) => b[1] - a[1]).map(([l, v]) => [l, v, fPeso(v)]), Math.max(1, ...porEstado.values()))),
+      h('div', { class: 'card' }, h('h2', null, 'Valor por responsable'), barras((() => { const m = new Map(); for (const t of todos) m.set(t.responsable || '—', (m.get(t.responsable || '—') || 0) + (Number(t.deduccion_valor) || 0)); return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([l, v]) => [l, v, fPeso(v)]); })(), 0) )),
+    h('div', { class: 'filtros' }, filtro('deducciones', 'q', 'q', 'Buscar por ticket, responsable o concepto…'), filtro('deducciones', 'estado', 'sel', 'Estado', distintos(todos, (t) => t.deduccion_estado || 'Sin estado'))),
+    tabla([{ l: 'Ticket', c: 'nw', f: (t) => h('b', null, t.id) }, { l: 'Fecha', c: 'nw', f: (t) => fFecha(t.fecha_reporte) }, { l: 'Responsable', f: (t) => t.responsable || '—' }, { l: 'Concepto', f: (t) => t.deduccion_concepto || '—' }, { l: 'Valor', c: 'num', f: (t) => fPeso(t.deduccion_valor) }, { l: 'Estado', f: (t) => t.deduccion_estado || h('span', { class: 'chip falta' }, 'Sin estado') }, { l: 'Problema', f: (t) => t.categoria || '—' }], p.parte, (t) => abrirTicket(t.id)), p.pie];
+};
+
+VISTAS.dashboard = () => {
+  const mesHoy = hoy().slice(0, 7); const d0 = new Date(); d0.setMonth(d0.getMonth() - 2);
+  const f = (S.f.dashboard = S.f.dashboard || { desde: d0.toISOString().slice(0, 7), hasta: mesHoy, hist: false, umbral: 5, pag: 0 });
+  const enRango = (fe) => fe && fe.slice(0, 7) >= f.desde && fe.slice(0, 7) <= f.hasta;
+  const T = [...S.tickets.values()].filter((t) => (f.hist || !t.historico) && enRango(t.fecha_reporte));
+  const P = [...S.productos.values()].filter((p) => enRango((S.tickets.get(p.ticket_id) || {}).fecha_reporte));
+  const res = T.filter((t) => t.estado === 'Resuelta').length;
+  const meses = new Map(); for (const t of T) { const k = t.fecha_reporte.slice(0, 7); const m = meses.get(k) || { n: 0, nc: 0, ded: 0 }; m.n++; m.nc += Number(t.saldo_nc) || 0; m.ded += Number(t.deduccion_valor) || 0; meses.set(k, m); }
+  const mm = [...meses.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const lotes = new Map(); for (const p of P) { if (vacio(p.lote) || /sin lote|no identificado/i.test(p.lote)) continue; const l = lotes.get(p.lote) || { lote: p.lote, ref: p.ref, n: 0, und: 0, cl: new Set() }; l.n++; l.und += Number(p.cantidad) || 0; l.cl.add((S.tickets.get(p.ticket_id) || {}).cliente_identificacion || p.ticket_id); lotes.set(p.lote, l); }
+  const lotesTop = [...lotes.values()].filter((l) => l.n >= (Number(f.umbral) || 1)).sort((a, b) => b.n - a.n);
+  const TS = new Set(T);
+  const rec = [...IDX.clientes.values()].map((c) => [c.nombre || c.ident || '—', c.tickets.filter((t) => TS.has(t)).length]).filter((x) => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const card = (t, cont) => h('div', { class: 'card' }, h('h2', null, t), cont);
+  const mesInp = (k, l) => h('label', { class: 'c' }, l, h('input', { type: 'month', value: f[k], onchange: (e) => { if (e.target.value) { f[k] = e.target.value; pintar(); } } }));
+  return [cab('Dashboard', 'Informe de novedades del periodo ' + fMes(f.desde) + ' a ' + fMes(f.hasta) + '.'),
+    h('div', { class: 'filtros' }, mesInp('desde', 'Desde el mes'), mesInp('hasta', 'Hasta el mes'), filtro('dashboard', 'hist', 'chk', 'Incluir anteriores a agosto 2025')),
+    h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('b', null, fNum(T.length)), h('span', null, 'Total novedades')), h('div', { class: 'kpi' }, h('b', null, T.length ? Math.round((res / T.length) * 100) + '%' : '—'), h('span', null, 'Resueltas')), h('div', { class: 'kpi' }, h('b', null, fNum(T.filter((t) => t.estado === 'En revisión').length)), h('span', null, 'En revisión')), h('div', { class: 'kpi' }, h('b', null, fPeso(T.reduce((s, t) => s + (Number(t.saldo_nc) || 0), 0))), h('span', null, 'Notas crédito (sin IVA)')), h('div', { class: 'kpi' }, h('b', null, fPeso(T.reduce((s, t) => s + (Number(t.deduccion_valor) || 0), 0))), h('span', null, 'Deducciones')), h('div', { class: 'kpi' }, h('b', null, fNum(P.reduce((s, p) => s + (Number(p.cantidad) || 0), 0))), h('span', null, 'Unidades no conformes'))),
+    h('div', { class: 'dash' },
+      card('Novedades por mes', barras(mm.map(([k, v]) => [fMes(k), v.n, fNum(v.n)]), Math.max(1, ...mm.map((x) => x[1].n)))),
+      card('Notas crédito y deducciones por mes', h('div', { class: 'tw', style: 'border:0' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Mes'), h('th', { class: 'num' }, 'Notas crédito'), h('th', { class: 'num' }, 'Deducciones'))), h('tbody', null, mm.map(([k, v]) => h('tr', null, h('td', null, fMes(k)), h('td', { class: 'num' }, fPeso(v.nc)), h('td', { class: 'num' }, fPeso(v.ded)))))))),
+      card('Por categoría de problema', barras(contar(T, (t) => t.categoria))), card('Por motivo', barras(contar(T, (t) => t.motivo))),
+      card('Por área', barras(contar(T, (t) => t.area))), card('Por responsable', barras(contar(T, (t) => t.responsable))),
+      card('Por solución', barras(contar(T, (t) => t.solucion1))), card('Clientes con más de una novedad en el periodo', barras(rec, Math.max(1, ...rec.map((x) => x[1])))),
+      card('Referencias más afectadas (líneas reportadas)', barras(contar(P, (p) => p.ref))), card('Clasificación del producto no conforme', barras(contar(P, (p) => p.clasificacion)))),
+    h('div', { class: 'card', style: 'margin-top:12px' }, h('div', { class: 'cab' }, h('h2', { style: 'margin:0' }, 'Lotes más afectados'), h('span', { class: 'sp' }), h('label', { class: 'c', style: 'flex-direction:row;align-items:center;gap:8px' }, 'Mostrar lotes con reportes ≥', h('input', { type: 'number', min: 1, value: f.umbral, style: 'width:70px', onchange: (e) => { f.umbral = e.target.value; pintar(); } }))),
+      tabla([{ l: 'Lote', c: 'nw', f: (l) => h('b', null, l.lote) }, { l: 'Fecha del lote', c: 'nw', f: (l) => fFecha(fechaLote(l.lote)) }, { l: 'Ref.', f: (l) => l.ref || '—' }, { l: 'Reportes', c: 'num', f: (l) => l.n }, { l: 'Unidades', c: 'num', f: (l) => fNum(l.und) }, { l: 'Clientes distintos', c: 'num', f: (l) => l.cl.size }], lotesTop.slice(0, 40), (l) => { S.f.productos = { q: l.lote, ref: '', clas: '', desde: '', hasta: '', pag: 0 }; ir('productos'); }, 'Ningún lote alcanza ese número de reportes en el periodo.'))];
+};
+
+/* ----- Administración ----- */
+VISTAS.admin = () => {
+  const f = (S.f.admin = S.f.admin || { tab: 'usuarios', tipo: 'problema', pag: 0 });
+  const tabs = h('div', { class: 'tabs' }, [['usuarios', 'Usuarios'], ['catalogos', 'Listas desplegables'], ['importar', 'Importar Excel']].map(([k, l]) => h('button', { class: f.tab === k ? 'on' : '', onclick: () => { f.tab = k; pintar(); } }, l)));
+  let cont;
+  if (f.tab === 'usuarios') {
+    const N = campo({ l: 'Nombre', w: 3 }), E = campo({ l: 'Correo', w: 4 }), P = campo({ l: 'Contraseña temporal (mín. 8)', w: 3 }), R = campo({ l: 'Rol', t: 'sel', opts: Object.keys(ROLES), w: 2 }, 'agente');
+    [...R.inp.options].forEach((o) => (o.textContent = ROLES[o.value]));
+    const recarga = async () => { S.perfiles = await api.todos('perfiles'); pintar(); };
+    cont = [h('div', { class: 'card', style: 'margin-bottom:12px' }, h('h2', null, 'Crear usuario'), h('div', { class: 'grid' }, N.lab, E.lab, P.lab, R.lab), h('div', { class: 'der', style: 'margin-top:10px' }, h('button', { class: 'btn pri', onclick: (e) => intenta(async () => { await api.rpc('admin_crear_usuario', { p_email: E.inp.value.trim(), p_password: P.inp.value, p_nombre: N.inp.value.trim(), p_rol: R.inp.value }); toast('Usuario creado. Entrégale su correo y contraseña temporal.', 'ok'); await recarga(); }, e.target) }, 'Crear usuario')),
+      h('p', { class: 'mut', style: 'margin:8px 0 0' }, 'Administrador: todo. Agente: crea y edita tickets, productos y cartera. Solo consulta: ve todo sin modificar. Cada persona puede cambiar su contraseña desde el menú de su nombre.')),
+    tabla([{ l: 'Nombre', f: (u) => u.nombre }, { l: 'Correo', f: (u) => u.email }, { l: 'Rol', f: (u) => { const s = h('select', { 'aria-label': 'Rol de ' + u.nombre, onchange: (e) => intenta(async () => { await api.rpc('admin_actualizar_usuario', { p_id: u.id, p_nombre: u.nombre, p_rol: e.target.value, p_activo: u.activo }); toast('Rol actualizado', 'ok'); await recarga(); }).then(() => (e.target.value = u.rol)) }, Object.entries(ROLES).map(([k, l]) => h('option', { value: k, selected: u.rol === k }, l))); return s; } },
+      { l: 'Estado', f: (u) => h('span', { class: 'chip ' + (u.activo ? 'ok' : 'des') }, u.activo ? 'Activo' : 'Desactivado') },
+      { l: '', c: 'nw', f: (u) => [h('button', { class: 'btn sm', onclick: (e) => intenta(async () => { await api.rpc('admin_actualizar_usuario', { p_id: u.id, p_nombre: u.nombre, p_rol: u.rol, p_activo: !u.activo }); await recarga(); }, e.target) }, u.activo ? 'Desactivar' : 'Activar'), ' ', h('button', { class: 'btn sm', onclick: (e) => { const c = prompt('Nueva contraseña temporal para ' + u.nombre + ' (mínimo 8 caracteres):'); if (c) intenta(async () => { await api.rpc('admin_restablecer_clave', { p_id: u.id, p_password: c }); toast('Contraseña restablecida', 'ok'); }, e.target); } }, 'Restablecer contraseña')] }], S.perfiles.slice().sort((a, b) => a.nombre.localeCompare(b.nombre)))];
+  } else if (f.tab === 'catalogos') {
+    const items = S.catalogos.filter((c) => c.tipo === f.tipo).sort((a, b) => a.valor.localeCompare(b.valor, 'es'));
+    const nuevo = h('input', { placeholder: 'Nuevo valor…', 'aria-label': 'Nuevo valor' });
+    const recarga = async () => { S.catalogos = await api.todos('catalogos'); pintar(); };
+    const agregar = (btn) => intenta(async () => { const v = nuevo.value.replace(/\s+/g, ' ').trim(); if (!v) return; if (items.some((i) => norm(i.valor) === norm(v))) return toast('Ese valor ya existe en la lista.', 'err'); await api.insertar('catalogos', { tipo: f.tipo, valor: v }); await recarga(); }, btn);
+    cont = [h('div', { class: 'filtros' }, h('select', { 'aria-label': 'Lista', style: 'flex:0 1 340px', onchange: (e) => { f.tipo = e.target.value; pintar(); } }, Object.entries(TIPOS_CAT).map(([k, l]) => h('option', { value: k, selected: f.tipo === k }, l))), nuevo, h('button', { class: 'btn pri', style: 'flex:0 0 auto', onclick: (e) => agregar(e.target) }, 'Agregar')),
+      h('p', { class: 'mut' }, 'Desactivar un valor lo quita de los desplegables para tickets nuevos, sin tocar los tickets que ya lo usan.'),
+      tabla([{ l: 'Valor', f: (c) => c.valor }, { l: 'En uso', c: 'num', f: (c) => { const k = { problema: ['categoria'], motivo: ['motivo'], solucion: ['solucion1', 'solucion2', 'solucion3'], area: ['area'], responsable: ['responsable'], tipo: ['tipo'], impacto: ['impacto'], deduccion_estado: ['deduccion_estado'] }[c.tipo]; if (!k) return ''; let n = 0; for (const t of S.tickets.values()) if (k.some((x) => t[x] === c.valor)) n++; return fNum(n); } }, { l: 'Estado', f: (c) => h('span', { class: 'chip ' + (c.activo ? 'ok' : 'des') }, c.activo ? 'Activo' : 'Desactivado') }, { l: '', f: (c) => h('button', { class: 'btn sm', onclick: (e) => intenta(async () => { await api.modificar('catalogos', c.id, { activo: !c.activo }); await recarga(); }, e.target) }, c.activo ? 'Desactivar' : 'Activar') }], items, null, 'Esta lista está vacía. Agrega valores o importa el Excel.')];
+  } else {
+    const arch = h('input', { type: 'file', accept: '.xlsx,.xlsm', 'aria-label': 'Archivo de Excel' }); const out = h('div', { style: 'margin-top:12px' });
+    arch.addEventListener('change', () => intenta(async () => {
+      const file = arch.files[0]; if (!file) return;
+      out.replaceChildren(h('div', { class: 'aviso' }, 'Leyendo el archivo… puede tardar unos segundos.'));
+      await new Promise((r) => setTimeout(r, 50));
+      const d = leerLibroTickets(XLSX, XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' }));
+      arch.value = '';
+      const tn = d.tickets.filter((t) => !S.tickets.has(t.id)), pn = d.productos.filter((p) => !S.productos.has(p.id));
+      const cn = S.cartera.size ? [] : d.cartera; const ya = new Set(S.catalogos.map((c) => c.tipo + '|' + c.valor)); const catn = d.catalogos.filter((c) => !ya.has(c.tipo + '|' + c.valor));
+      const prog = h('div', { class: 'mut' });
+      out.replaceChildren(h('div', { class: 'card' }, h('h2', null, 'Contenido del archivo'),
+        tabla([{ l: '', f: (r) => r[0] }, { l: 'En el archivo', c: 'num', f: (r) => fNum(r[1]) }, { l: 'Nuevos por cargar', c: 'num', f: (r) => h('b', null, fNum(r[2])) }], [['Tickets (desde agosto 2025)', d.resumen.tickets, tn.filter((t) => !t.historico).length], ['Tickets anteriores a agosto 2025', d.resumen.historicos, tn.filter((t) => t.historico).length], ['Líneas de producto no conforme', d.resumen.productos, pn.length], ['Novedades de cartera', d.resumen.cartera, cn.length], ['Valores de listas desplegables', d.resumen.catalogos, catn.length]]),
+        d.avisos.length ? h('div', { class: 'aviso', style: 'margin-top:10px' }, h('b', null, 'Para tener en cuenta:'), h('ul', { style: 'margin:4px 0 0;padding-left:18px' }, d.avisos.map((a) => h('li', null, a)))) : null,
+        h('p', { class: 'mut' }, 'Solo se agregan los registros que todavía no existen aquí (por ID). Lo que ya está en la aplicación no se modifica ni se borra.' + (S.cartera.size ? ' La cartera ya tiene registros, por eso no se vuelve a cargar.' : '')),
+        h('div', { style: 'display:flex;gap:10px;align-items:center' }, h('button', { class: 'btn pri', disabled: !(tn.length + pn.length + cn.length + catn.length), onclick: (e) => intenta(async () => {
+          const p = (n) => (a, b) => (prog.textContent = 'Cargando ' + n + ': ' + fNum(a) + ' de ' + fNum(b) + '…');
+          await api.lote('catalogos', catn, 'tipo,valor', p('listas')); await api.lote('tickets', tn, 'id', p('tickets')); await api.lote('productos', pn, 'id', p('productos')); if (cn.length) await api.lote('cartera', cn, null, p('cartera'));
+          await api.rpc('ajustar_consecutivos'); prog.textContent = 'Actualizando…'; await cargarTodo();
+          out.replaceChildren(h('div', { class: 'aviso ok' }, 'Importación terminada: ' + fNum(tn.length) + ' tickets, ' + fNum(pn.length) + ' productos y ' + fNum(cn.length) + ' novedades de cartera. El próximo ticket nuevo seguirá el consecutivo.')); pintarMenu();
+        }, e.target) }, 'Cargar a la aplicación'), prog)));
+    }));
+    cont = h('div', { class: 'card' }, h('h2', null, 'Importar el archivo "Tickets - V3.xlsx"'), h('p', { class: 'mut' }, 'Carga los tickets, productos, cartera y listas del Excel. Puedes repetirlo con una versión más reciente del archivo: solo entra lo que falte.'), arch, out);
+  }
+  return [cab('Administración'), tabs, cont];
+};
+
+/* ===================== Exportar ===================== */
+function exportar() {
+  const wb = XLSX.utils.book_new();
+  const hoja = (nombre, cols, filas) => { const ws = XLSX.utils.aoa_to_sheet([cols.map((c) => c[0]), ...filas.map((r) => cols.map((c) => { const v = c[1](r); return v == null ? '' : v; }))]); ws['!cols'] = cols.map((c) => ({ wch: Math.min(40, Math.max(10, c[0].length + 2)) })); XLSX.utils.book_append_sheet(wb, ws, nombre); };
+  const n = (v) => (v == null ? '' : Number(v));
+  const T = [...S.tickets.values()].sort((a, b) => (a.historico === b.historico ? (a.num || 0) - (b.num || 0) : a.historico ? 1 : -1));
+  hoja('Tickets', [['ID', (t) => t.id], ['Histórico', (t) => (t.historico ? 'Sí' : '')], ...TF.map((f) => [f.l, (t) => (f.t === 'num' ? n(t[f.k]) : t[f.k])]), ['Mes', (t) => (t.fecha_reporte || '').slice(0, 7)], ['# tickets del cliente', (t) => { const c = IDX.clientes.get(claveCliente(t)); return c ? c.tickets.length : ''; }], ['Datos adicionales', (t) => (t.extra ? Object.entries(t.extra).map(([k, v]) => k + ': ' + v).join(' | ') : '')], ['Creado por', (t) => t.creado_por_nombre], ['Modificado por', (t) => t.actualizado_por_nombre], ['Modificado', (t) => (t.actualizado_en || '').slice(0, 19).replace('T', ' ')]], T);
+  const tk = (p) => S.tickets.get(p.ticket_id) || {};
+  hoja('Productos', [['ID', (p) => p.id], ['Fecha', (p) => tk(p).fecha_reporte], ['Novedad', (p) => p.ticket_id], ['CC/NIT', (p) => tk(p).cliente_identificacion], ['Nombre', (p) => tk(p).cliente_nombre], ['Ref.', (p) => p.ref], ['Gramaje', (p) => n(p.gramaje)], ['Cant.', (p) => n(p.cantidad)], ['Lote', (p) => p.lote], ['Fecha lote', (p) => fechaLote(p.lote)], ['Clasificación', (p) => p.clasificacion], ['Motivo', (p) => tk(p).motivo], ['Acción física', (p) => p.accion_fisica], ['Responsable', (p) => p.responsable], ['Bodega origen', (p) => p.bodega_origen], ['Bodega destino', (p) => p.bodega_destino], ['Factura origen doc', (p) => p.origen_doc], ['Factura origen número', (p) => p.origen_num], ['Traslado o NC doc', (p) => p.destino_doc], ['Traslado o NC número', (p) => p.destino_num], ['Imagen o video', (p) => p.evidencia]], [...S.productos.values()].sort((a, b) => (a.num || 0) - (b.num || 0)));
+  hoja('Cartera', [...CF.map((f) => [f.l, (c) => (f.t === 'num' ? n(c[f.k]) : c[f.k])]), ['Días', (c) => { const d = dias(c.fecha_factura, c.fecha_solucion); return d == null ? '' : d; }]], [...S.cartera.values()]);
+  hoja('Listas', [['Lista', (c) => TIPOS_CAT[c.tipo] || c.tipo], ['Valor', (c) => c.valor], ['Activo', (c) => (c.activo ? 'Sí' : 'No')]], S.catalogos.slice().sort((a, b) => a.tipo.localeCompare(b.tipo) || a.valor.localeCompare(b.valor, 'es')));
+  XLSX.writeFile(wb, 'Tickets respaldo ' + hoy() + '.xlsx');
+  toast('Respaldo descargado en Excel', 'ok');
+}
+
+/* ===================== Estructura general ===================== */
+const MENU = [['pendientes', 'Pendientes'], ['tickets', 'Tickets'], ['clientes', 'Clientes'], ['productos', 'Productos'], ['cartera', 'Cartera'], ['deducciones', 'Deducciones'], ['dashboard', 'Dashboard'], ['admin', 'Administración']];
+function ir(v) { S.vista = v; pintar(); const c = $('#cont'); if (c) c.scrollTop = 0; }
+function pintarMenu() {
+  const nPen = [...S.tickets.values()].filter(esPendiente).length;
+  $('#menu').replaceChildren(...MENU.filter(([k]) => k !== 'admin' || esAdmin()).map(([k, l]) => h('button', { class: S.vista === k ? 'on' : '', 'aria-current': S.vista === k ? 'page' : null, onclick: () => ir(k) }, l, k === 'pendientes' && nPen ? h('span', { class: 'n' }, nPen) : null)));
+}
+function pintarSync() { const e = $('#sync'); if (e) e.textContent = S.ultima ? 'Actualizado ' + S.ultima.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : ''; }
+function pintar() {
+  if (!S.perfil) return;
+  pintarMenu(); pintarSync();
+  if (!S.tickets.size && S.vista !== 'admin') {
+    $('#cont').replaceChildren(h('div', { class: 'card', style: 'max-width:640px' }, h('h1', null, 'La aplicación está lista, pero todavía no tiene tickets'), h('p', null, esAdmin() ? 'Carga el archivo "Tickets - V3.xlsx" para traer todo el historial, o crea el primer ticket con el botón "Nuevo ticket".' : 'Pide a un administrador que importe el archivo de Excel, o crea el primer ticket.'), esAdmin() ? h('button', { class: 'btn pri', onclick: () => { S.f.admin = { tab: 'importar', tipo: 'problema', pag: 0 }; ir('admin'); } }, 'Importar el Excel') : null));
+    return;
+  }
+  $('#cont').replaceChildren(...[].concat(VISTAS[S.vista]()).flat().filter(Boolean));
+}
+function pintarApp() {
+  document.body.replaceChildren(
+    h('div', { class: 'app' },
+      h('nav', { class: 'side', 'aria-label': 'Secciones' }, h('div', { class: 'marca' }, 'Tickets', h('small', null, 'Novedades de servicio al cliente')), h('div', { id: 'menu', style: 'display:contents' }),
+        h('div', { class: 'pie' }, h('b', null, S.perfil.nombre), ROLES[S.perfil.rol], h('div', { style: 'margin-top:8px;display:flex;flex-direction:column;gap:2px' },
+          h('button', { onclick: () => { const c = prompt('Escribe tu nueva contraseña (mínimo 8 caracteres):'); if (c) { if (c.length < 8) return toast('La contraseña debe tener al menos 8 caracteres.', 'err'); intenta(async () => { await api.cambiarClave(c); toast('Contraseña cambiada', 'ok'); }); } } }, 'Cambiar contraseña'),
+          h('button', { onclick: async () => { await api.salir(); location.reload(); } }, 'Cerrar sesión')))),
+      h('div', { class: 'main' },
+        h('div', { class: 'top' }, h('input', { class: 'busca', type: 'search', placeholder: 'Buscar ticket, cliente, cédula, pedido, guía…', 'aria-label': 'Buscar en todos los tickets', onkeydown: (e) => { if (e.key === 'Enter') { S.f.tickets = { q: e.target.value, estado: '', categoria: '', area: '', responsable: '', desde: '', hasta: '', hist: true, pag: 0 }; e.target.value = ''; ir('tickets'); } } }),
+          h('span', { class: 'sp' }), h('span', { class: 'sync', id: 'sync' }), h('button', { class: 'btn', title: 'Traer los cambios de los demás usuarios', onclick: (e) => intenta(() => sincronizar(false), e.target) }, 'Actualizar'), h('button', { class: 'btn', onclick: exportar, title: 'Descargar todo en un archivo de Excel' }, 'Exportar Excel'),
+          puedeEditar() ? h('button', { class: 'btn pri', onclick: () => abrirTicket(null) }, '+ Nuevo ticket') : null),
+        h('main', { class: 'cont', id: 'cont' }))),
+    h('div', { class: 'toasts', id: 'toasts', 'aria-live': 'polite' }));
+  pintar();
+}
+function pantallaAcceso(inicial) {
+  const cod = campo({ l: 'Código de instalación' }), nom = campo({ l: 'Tu nombre' }), em = campo({ l: 'Correo' }), cl = campo({ l: inicial ? 'Contraseña (mínimo 8 caracteres)' : 'Contraseña' });
+  cl.inp.type = 'password'; em.inp.type = 'email'; em.inp.autocomplete = 'username'; cl.inp.autocomplete = inicial ? 'new-password' : 'current-password';
+  const entrar = (btn) => intenta(async () => {
+    if (inicial) await api.configurar(cod.inp.value.trim(), em.inp.value.trim(), cl.inp.value, nom.inp.value.trim());
+    await api.entrar(em.inp.value.trim(), cl.inp.value);
+    await iniciar();
+  }, btn);
+  const btn = h('button', { class: 'btn pri', type: 'submit' }, inicial ? 'Crear administrador y entrar' : 'Entrar');
+  document.body.replaceChildren(h('div', { class: 'login' }, h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); entrar(btn); } },
+    h('div', null, h('h1', null, 'Tickets · Novedades'), h('p', { class: 'mut', style: 'margin:4px 0 0' }, inicial ? 'Configuración inicial: crea el usuario administrador. Después podrás crear los usuarios del equipo.' : 'Ingresa con tu correo y contraseña.')),
+    inicial ? [cod.lab, nom.lab] : null, em.lab, cl.lab, btn)), h('div', { class: 'toasts', id: 'toasts', 'aria-live': 'polite' }));
+  (inicial ? cod : em).inp.focus();
+}
+async function iniciar() {
+  let perfil = null;
+  try { perfil = await api.perfilActual(); } catch (e) { pantallaAcceso(false); return toast(errMsg(e), 'err'); }
+  if (!perfil) {
+    let inicial = false;
+    try { inicial = await api.estadoInicial(); } catch (e) {
+      document.body.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card' }, h('h1', null, 'Falta configurar la base de datos'), h('p', null, /fetch|network/i.test(String(e.message)) ? 'No hay conexión con el servidor. Revisa tu internet y recarga la página.' : 'Las tablas todavía no existen en Supabase. Ejecuta el archivo "supabase_tablas.sql" en el editor SQL del proyecto y recarga esta página.'), h('p', { class: 'mut' }, String(e.message)))));
+      return;
+    }
+    return pantallaAcceso(inicial);
+  }
+  S.perfil = perfil;
+  document.body.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'mut' }, 'Cargando tickets…')));
+  try { await cargarTodo(); } catch (e) { document.body.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card' }, h('h1', null, 'No se pudieron cargar los datos'), h('p', null, errMsg(e)), h('button', { class: 'btn pri', onclick: () => location.reload() }, 'Reintentar')))); return; }
+  if (!S.tickets.size && esAdmin()) S.vista = 'pendientes';
+  pintarApp();
+  setInterval(() => { if (document.visibilityState === 'visible') sincronizar(true); }, 60000);
+}
+window.addEventListener('DOMContentLoaded', () => { api = window.__API__ || crearApi(); iniciar(); });
+
+</script>
+</body>
+</html>
