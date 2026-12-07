@@ -81,6 +81,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-spa
 .mini table{font-size:11.5px}.mini th,.mini td{padding:4px 5px}.mini th{position:static}
 .prodnuevo{background:#fafbf9;margin-top:8px}.prodbtn{border-color:var(--pri);color:var(--pri)}
 .c.mal input,.c.mal textarea{border-color:var(--bad)!important;background:var(--bad-l)!important}.c.mal>span:first-child{color:var(--bad)}
+.evprod{margin-top:4px;line-height:2}.evprod a.chip{text-decoration:none}
 @media print{.side,.top,.filtros,.btn,.toasts,.pag{display:none!important}.app{display:block;height:auto}.main,.cont{height:auto;overflow:visible;padding:0}.tw{overflow:visible;border:0}body{background:#fff;font-size:11px}.card,.kpi{break-inside:avoid}.dash{display:block}.cbar,.barras .b{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 </style>
@@ -383,10 +384,10 @@ const TF = [
 ];
 const PF = [
   { k: 'ticket_id', l: 'Ticket (NL…)', w: 4, req: 1 }, { k: 'ref', l: 'Referencia', t: 'dl', cat: 'referencia', w: 4 }, { k: 'gramaje', l: 'Gramaje (kg)', t: 'num', w: 4 },
-  { k: 'cantidad', l: 'Cantidad', t: 'num', w: 4 }, { k: 'lote', l: 'Lote', w: 8 },
+  { k: 'cantidad', l: 'Cantidad', t: 'num', w: 4 }, { k: 'lote', l: 'Lote', w: 4 },
   { k: 'clasificacion', l: 'Clasificación', t: 'dl', cat: 'clasificacion_pnc', w: 6 }, { k: 'accion_fisica', l: 'Acción física', t: 'dl', cat: 'accion_fisica', w: 6 },
   { k: 'responsable', l: 'Responsable', t: 'dl', cat: 'responsable_pnc', w: 4 }, { k: 'bodega_origen', l: 'Origen (bodega)', t: 'dl', cat: 'bodega', w: 4 }, { k: 'bodega_destino', l: 'Destino (bodega)', t: 'dl', cat: 'bodega', w: 4 },
-  { k: 'origen_doc', l: 'Factura de origen: doc', t: 'dl', opts: ['FV', 'PV', 'DP', 'TR', 'NC'], w: 3 }, { k: 'origen_num', l: 'Número', w: 3 },
+  { k: 'origen_doc', l: 'Factura de origen: doc', t: 'dl', opts: ['FV', 'PV', 'DP', 'TR', 'NC'], w: 3 },
   { k: 'destino_doc', l: 'Traslado o NC: doc', t: 'dl', opts: ['NC', 'TR'], w: 3 }, { k: 'destino_num', l: 'Número', w: 3 },
   { k: 'evidencia', l: 'Imagen o video (enlace)', t: 'area', w: 12 },
 ];
@@ -717,13 +718,18 @@ function abrirTicket(id, pre) {
     const cl = IDX.clientes.get(claveCliente(v)); nCli.textContent = cl ? ' · # ' + cl.tickets.length + ' ticket(s) de este cliente' : '';
   };
   const evid = h('div', { class: 'mut w12', style: 'margin-top:-6px' });
-  const pintaEvid = () => evid.replaceChildren(...(enlaces(C.evidencias.inp.value) || []));
-  C.evidencias.inp.addEventListener('input', pintaEvid); pintaEvid();
+  const pintaEvid = () => {
+    const ps = nuevo ? pend.map((x, i) => Object.assign({ id: proxPNC(i) }, x)) : IDX.prod.get(t.id) || [];
+    const con = ps.filter((x) => /^https?:\/\//i.test(x.evidencia || ''));
+    evid.replaceChildren(...(enlaces(C.evidencias.inp.value) || []), ...(ps.length ? [h('div', { class: 'evprod' }, h('b', null, con.length + ' evidencia' + (con.length === 1 ? '' : 's') + ' en productos'), ' (' + ps.length + ' producto' + (ps.length === 1 ? '' : 's') + '): ',
+      ps.map((x) => (/^https?:\/\//i.test(x.evidencia || '') ? h('a', { class: 'chip ok', href: x.evidencia.trim().split(/\s+/)[0], target: '_blank', rel: 'noopener noreferrer' }, x.id + ' · ' + (x.ref || 'sin ref.') + ' ↗') : h('span', { class: 'chip falta', title: 'Este producto no tiene enlace de evidencia' }, x.id + ' · ' + (x.ref || 'sin ref.') + ' · sin evidencia'))))] : []));
+  };
+  C.evidencias.inp.addEventListener('input', () => pintaEvid());
 
   // ----- panel lateral -----
   const panel = h('div'); let pest = 'cliente';
   // ----- productos que se llenan al crear el ticket -----
-  const pend = []; let PC = null, prodBox = null, prodCalc = null;
+  const pend = []; let PC = null, prodBox = null, prodCalc = null, prodTit = null;
   const prodLleno = () => !!PC && PFI.some((f) => f.k !== 'evidencia' && !vacio(PC[f.k].inp.value));
   const prodAgrega = () => {
     if (!prodLleno()) { toast('Escribe al menos la referencia, la cantidad o el lote del producto.', 'err'); return false; }
@@ -737,9 +743,10 @@ function abrirTicket(id, pre) {
     PC = {}; prodCalc = h('div', { class: 'mut w12', style: 'margin-top:-4px' });
     const grid = h('div', { class: 'grid' }, PFI.map((f) => (PC[f.k] = campo(Object.assign({}, f, { w: f.t === 'area' || f.k === 'responsable' ? 12 : 6 }), null)).lab));
     PC.lote.lab.after(prodCalc);
+    const pedM = campo({ l: 'Pedido (del ticket)', w: 6 }, C.pedido1.inp.value, true); PC.origen_doc.lab.after(pedM.lab); C.pedido1.inp.addEventListener('input', () => { pedM.inp.value = C.pedido1.inp.value; });
     PC.lote.inp.addEventListener('input', () => { const l = PC.lote.inp.value.trim(); if (!l) return prodCalc.replaceChildren(); const fl = fechaLote(l, parseDMY(C.fecha_reporte.inp.value) || hoy()); const n = [...S.productos.values()].filter((x) => x.lote === l).length; prodCalc.replaceChildren('Fecha del lote: ', h('b', null, fl ? fFecha(fl) : 'no se reconoce el formato'), ' · # reportes anteriores de este lote: ', h('b', null, n)); });
     PC.ref.inp.addEventListener('change', () => { PC.ref.inp.value = PC.ref.inp.value.trim().toUpperCase(); if (vacio(PC.gramaje.inp.value)) { const g = gramajeDe(PC.ref.inp.value); if (g != null) PC.gramaje.inp.value = String(g).replace('.', ','); } });
-    prodBox = h('div', { class: 'card prodnuevo' }, h('h2', null, 'Producto de esta novedad'), h('p', { class: 'mut', style: 'margin:-4px 0 10px' }, 'La fecha, el cliente y el motivo se toman del ticket. Se guarda junto con el ticket al pulsar "Crear ticket".'), grid,
+    prodTit = h('h2', null, ''); prodBox = h('div', { class: 'card prodnuevo' }, prodTit, h('p', { class: 'mut', style: 'margin:-4px 0 10px' }, 'La fecha, el cliente y el motivo se toman del ticket. Se guarda junto con el ticket al pulsar "Crear ticket".'), grid,
       h('div', { class: 'der', style: 'margin-top:10px' }, h('button', { class: 'btn', type: 'button', onclick: () => prodAgrega() }, 'Guardar este producto y agregar otro')));
     return prodBox;
   };
@@ -761,14 +768,15 @@ function abrirTicket(id, pre) {
     } else if (pest === 'productos') {
       if (nuevo) {
         if (!edita) return;
-        cont.append(...pend.map((p, i) => h('div', { class: 'item' }, h('div', { class: 'l1' }, h('b', null, (p.ref || 'Sin referencia') + ' × ' + fNum(p.cantidad)), h('button', { class: 'btn sm', type: 'button', onclick: () => { pend.splice(i, 1); pintaPanel(); } }, 'Quitar')), h('div', null, p.clasificacion || 'Sin clasificación'), h('div', { class: 'm' }, 'Lote ' + (p.lote || '—') + (p.accion_fisica ? ' · ' + p.accion_fisica : '')))), armaProd());
-        if (vacio(PC.evidencia.inp.value) && !vacio(C.evidencias.inp.value) && !pend.length) PC.evidencia.inp.value = C.evidencias.inp.value.trim();
+        cont.append(...pend.map((p, i) => h('div', { class: 'item' }, h('div', { class: 'l1' }, h('b', null, proxPNC(i) + ' · ' + (p.ref || 'Sin referencia') + ' × ' + fNum(p.cantidad)), h('button', { class: 'btn sm', type: 'button', onclick: () => { pend.splice(i, 1); pintaPanel(); } }, 'Quitar')), h('div', null, p.clasificacion || 'Sin clasificación'), h('div', { class: 'm' }, 'Lote ' + (p.lote || '—') + (p.accion_fisica ? ' · ' + p.accion_fisica : '')))), armaProd());
+        prodTit.textContent = 'Producto de esta novedad · ' + proxPNC(pend.length); pintaEvid();
         return;
       }
       const ps = IDX.prod.get(t.id) || [];
       cont.append(...[ps.length ? ps.map((p) => h('div', { class: 'item clic', tabindex: 0, onclick: () => abrirProducto(p.id, null, pintaPanel), onkeydown: (e) => { if (e.key === 'Enter') abrirProducto(p.id, null, pintaPanel); } },
         h('div', { class: 'l1' }, h('b', null, (p.ref || 'Sin referencia') + ' × ' + fNum(p.cantidad)), h('span', { class: 'mut' }, p.id)), h('div', null, p.clasificacion || 'Sin clasificación'), h('div', { class: 'm' }, 'Lote ' + (p.lote || '—') + (p.accion_fisica ? ' · ' + p.accion_fisica : '')))) : h('div', { class: 'mut', style: 'margin-bottom:8px' }, 'Sin productos registrados en este ticket.')].flat());
       if (edita) cont.append(h('button', { class: 'btn', onclick: () => abrirProducto(null, { ticket_id: t.id }, pintaPanel) }, '+ Agregar producto'));
+      pintaEvid();
     } else {
       if (nuevo) return cont.append(h('div', { class: 'mut' }, 'El historial aparece después de guardar.'));
       const nota = h('textarea', { rows: 2, placeholder: 'Escribe una nota de seguimiento (llamada, respuesta del cliente, gestión con la transportadora…)', 'aria-label': 'Nota de seguimiento' });
@@ -845,7 +853,7 @@ function abrirTicket(id, pre) {
     }
   }, btn);
   const cab = h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' });
-  const pintaCab = () => cab.replaceChildren(h('h2', null, nuevo ? 'Nuevo ticket' : 'Ticket ' + t.id), nuevo ? '' : chipEstado(t), t.historico ? h('span', { class: 'chip hist' }, 'Histórico') : '', !nuevo && t.fecha_reporte && t.estado === 'En revisión' ? h('span', { class: 'mut' }, dias(t.fecha_reporte) + ' días abierto') : '');
+  const pintaCab = () => cab.replaceChildren(h('h2', null, nuevo ? 'Nuevo ticket' : 'Ticket ' + t.id), nuevo ? h('span', { class: 'chip', title: 'Es el siguiente consecutivo. Se confirma al guardar, por si otra persona crea un ticket antes.' }, proxNL() + ' · se confirma al guardar') : '', nuevo ? '' : chipEstado(t), t.historico ? h('span', { class: 'chip hist' }, 'Histórico') : '', !nuevo && t.fecha_reporte && t.estado === 'En revisión' ? h('span', { class: 'mut' }, dias(t.fecha_reporte) + ' días abierto') : '');
   pintaCab();
   const pie = [!nuevo ? h('span', { class: 'mut' }, 'Última modificación: ' + (t.actualizado_por_nombre || '—') + ', ' + fHora(t.actualizado_en)) : null, h('span', { class: 'sp' }),
     !nuevo && esAdmin() ? h('button', { class: 'btn bad', onclick: (e) => { if (confirm('¿Eliminar definitivamente el ticket ' + t.id + '? Queda registrado en el historial.')) intenta(async () => { await api.borrar('tickets', t.id); S.tickets.delete(t.id); reindexar(); m.cerrar(); pintar(); toast('Ticket eliminado'); }, e.target); } }, 'Eliminar') : null,
@@ -854,7 +862,7 @@ function abrirTicket(id, pre) {
     edita ? h('button', { class: 'btn pri', onclick: (e) => guardar(e.target) }, nuevo ? 'Crear ticket' : 'Guardar cambios') : null];
   const m = modal(cab, h('div', null, avisoFalta, h('div', { class: 'dos' }, h('div', null, form, dlNombres), h('div', null, panel))), { ancho: true, pie, fijo: edita, foco: nuevo });
   C.evidencias.lab.after(evid);
-  marcarFaltas(); pintaPanel();
+  marcarFaltas(); pintaPanel(); pintaEvid();
 }
 
 /* ===================== Registro genérico (productos, cartera) ===================== */
@@ -886,6 +894,9 @@ function fechaLote(l, refISO) {
   return null;
 }
 const tkDe = (p) => S.tickets.get(p.ticket_id) || {};
+const maxNum = (mapa) => { let m = 0; for (const r of mapa.values()) if ((r.num || 0) > m) m = r.num; return m; };
+const proxNL = () => 'NL' + (maxNum(S.tickets) + 1);
+const proxPNC = (k = 0) => 'PNC' + String(maxNum(S.productos) + 1 + k).padStart(3, '0');
 const fechaLoteP = (p) => fechaLote(p.lote, tkDe(p).fecha_reporte);
 function gramajeDe(ref) {
   if (vacio(ref)) return null; const m = new Map();
@@ -896,15 +907,15 @@ function gramajeDe(ref) {
 function abrirProducto(id, pre, alGuardar) {
   const fila = id ? S.productos.get(id) : Object.assign({}, pre);
   const info = h('div', { class: 'card tkinfo' }); const calc = h('div', { class: 'mut w12', style: 'margin-top:-4px' }); let C;
+  const idc = campo({ l: 'ID (consecutivo)', w: 4 }, id || proxPNC() + ' · se confirma al guardar', true), ped = campo({ l: 'Pedido (del ticket)', w: 3 }, '', true);
   const tid = () => C.ticket_id.inp.value.replace(/\s+/g, '').toUpperCase();
   const dato = (l, v, w) => h('div', { class: 'w' + (w || 3) }, h('div', { class: 'sub' }, l), h('div', null, vacio(v) ? '—' : v));
   const pintaInfo = () => {
-    const t = S.tickets.get(tid());
+    const t = S.tickets.get(tid()); ped.inp.value = t ? t.pedido1 || '' : '';
     if (!t) return info.replaceChildren(h('div', { class: 'mut' }, tid() ? 'No existe el ticket ' + tid() + '. Verifica el número.' : 'Escribe el número del ticket (por ejemplo NL3034): la fecha, el cliente y el motivo se traen solos y tú completas lo demás.'));
     info.replaceChildren(h('div', { class: 'tkcab' }, h('b', null, 'Ticket ' + t.id + ' · datos que se traen solos'), h('span', null, chipEstado(t), ' ', h('button', { class: 'btn sm', type: 'button', onclick: () => abrirTicket(t.id) }, 'Abrir ticket'))),
       h('div', { class: 'grid' }, dato('Fecha', fFecha(t.fecha_reporte)), dato('CC/NIT', t.cliente_identificacion), dato('Nombre', t.cliente_nombre), dato('WhatsApp', t.cliente_whatsapp),
         dato('Motivo', t.motivo, 6), dato('Problema', [t.categoria, t.descripcion].filter(Boolean).join(' · '), 6), dato('Solución', [t.solucion1, t.solucion2, t.solucion3].filter(Boolean).join(', '), 6), dato('Pedido · nota crédito', [t.pedido1, t.nota_credito].filter(Boolean).join(' · '), 6)));
-    if (!id && vacio(C.evidencia.inp.value) && !vacio(t.evidencias)) C.evidencia.inp.value = t.evidencias;
   };
   const pintaCalc = () => {
     const l = C.lote.inp.value.trim(); if (!l) return calc.replaceChildren();
@@ -914,7 +925,7 @@ function abrirProducto(id, pre, alGuardar) {
   abrirRegistro('productos', PF, fila, id ? 'Producto ' + id : 'Nuevo producto no conforme', alGuardar,
     (v) => { v.ticket_id = String(v.ticket_id).replace(/\s+/g, '').toUpperCase(); return S.tickets.has(v.ticket_id) ? null : 'No existe el ticket ' + v.ticket_id + '. Verifica el número.'; },
     { ancho: true, antes: info, enlazar: (c) => {
-      C = c; C.lote.lab.after(calc);
+      C = c; C.lote.lab.after(calc); C.ticket_id.lab.before(idc.lab); C.origen_doc.lab.after(ped.lab);
       C.ticket_id.inp.addEventListener('input', () => { pintaInfo(); pintaCalc(); });
       C.ticket_id.inp.addEventListener('change', () => { C.ticket_id.inp.value = tid(); });
       C.lote.inp.addEventListener('input', pintaCalc);
@@ -996,7 +1007,7 @@ VISTAS.productos = () => {
   return [cab('Productos no conformes', 'Las mismas columnas de la hoja Productos del Excel. Fecha, CC/NIT, nombre y motivo salen del ticket; la fecha del lote y el # se calculan solos.', puedeEditar() ? h('button', { class: 'btn pri', onclick: () => abrirProducto(null, {}) }, '+ Nuevo producto') : null),
     h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('b', null, fNum(lista.length)), h('span', null, 'Líneas (según filtros)')), h('div', { class: 'kpi' }, h('b', null, fNum(lista.reduce((s, x) => s + (Number(x.cantidad) || 0), 0))), h('span', null, 'Unidades')), h('div', { class: 'kpi' }, h('b', null, fNum(new Set(lista.map((x) => x.lote).filter(Boolean)).size)), h('span', null, 'Lotes distintos'))),
     h('div', { class: 'filtros' }, filtro('productos', 'q', 'q', 'Lote, ticket, cliente, cédula o documento…'), filtro('productos', 'ref', 'sel', 'Referencia', distintos(todos, (x) => x.ref)), filtro('productos', 'clas', 'sel', 'Clasificación', distintos(todos, (x) => x.clasificacion)), filtro('productos', 'desde', 'date', 'Desde'), filtro('productos', 'hasta', 'date', 'Hasta'), quitarFiltros('productos')),
-    h('div', { class: 'xl' }, tabla([{ l: 'ID', c: 'nw', f: (x) => h('b', null, x.id) }, { l: 'Fecha', c: 'nw', f: (x) => fDMY(fechaP(x)) || '—' }, { l: 'Novedad', c: 'nw', f: (x) => tx(x.ticket_id) }, { l: 'CC/NIT', c: 'nw', f: (x) => tx(tkDe(x).cliente_identificacion) }, { l: 'Nombre', f: (x) => tx(tkDe(x).cliente_nombre) }, { l: 'Ref.', c: 'nw', f: (x) => tx(x.ref) }, { l: 'Gramaje', c: 'num', f: (x) => (x.gramaje == null ? '—' : String(x.gramaje).replace('.', ',')) }, { l: 'Cant.', c: 'num', f: (x) => fNum(x.cantidad) }, { l: 'Lote', c: 'nw', f: (x) => tx(x.lote) }, { l: '#', c: 'num', f: (x) => nLote.get(x.lote) || '' }, { l: 'Fecha lote', c: 'nw', f: (x) => fDMY(fechaLoteP(x)) || '—' }, { l: 'Clasificación', f: (x) => tx(x.clasificacion) }, { l: 'Motivo', f: (x) => tx(tkDe(x).motivo) }, { l: 'Acción física', f: (x) => tx(x.accion_fisica) }, { l: 'Responsable', f: (x) => tx(x.responsable) }, { l: 'Origen', c: 'nw', f: (x) => tx(x.bodega_origen) }, { l: 'Destino', c: 'nw', f: (x) => tx(x.bodega_destino) }, { l: 'Doc', c: 'nw', f: (x) => tx(x.origen_doc) }, { l: 'Número', c: 'nw', f: (x) => tx(x.origen_num) }, { l: 'Doc', c: 'nw', f: (x) => tx(x.destino_doc) }, { l: 'Número', c: 'nw', f: (x) => tx(x.destino_num) }, { l: 'Imagen o vídeo', c: 'nw', f: (x) => (/^https?:\/\//i.test(x.evidencia || '') ? h('a', { href: x.evidencia.split(/\s+/)[0], target: '_blank', rel: 'noopener noreferrer', onclick: (e) => e.stopPropagation() }, 'Abrir ↗') : tx(x.evidencia)) }], p.parte, (x) => abrirProducto(x.id))), p.pie];
+    h('div', { class: 'xl' }, tabla([{ l: 'ID', c: 'nw', f: (x) => h('b', null, x.id) }, { l: 'Fecha', c: 'nw', f: (x) => fDMY(fechaP(x)) || '—' }, { l: 'Novedad', c: 'nw', f: (x) => tx(x.ticket_id) }, { l: 'CC/NIT', c: 'nw', f: (x) => tx(tkDe(x).cliente_identificacion) }, { l: 'Nombre', f: (x) => tx(tkDe(x).cliente_nombre) }, { l: 'Ref.', c: 'nw', f: (x) => tx(x.ref) }, { l: 'Gramaje', c: 'num', f: (x) => (x.gramaje == null ? '—' : String(x.gramaje).replace('.', ',')) }, { l: 'Cant.', c: 'num', f: (x) => fNum(x.cantidad) }, { l: 'Lote', c: 'nw', f: (x) => tx(x.lote) }, { l: '#', c: 'num', f: (x) => nLote.get(x.lote) || '' }, { l: 'Fecha lote', c: 'nw', f: (x) => fDMY(fechaLoteP(x)) || '—' }, { l: 'Clasificación', f: (x) => tx(x.clasificacion) }, { l: 'Motivo', f: (x) => tx(tkDe(x).motivo) }, { l: 'Acción física', f: (x) => tx(x.accion_fisica) }, { l: 'Responsable', f: (x) => tx(x.responsable) }, { l: 'Origen', c: 'nw', f: (x) => tx(x.bodega_origen) }, { l: 'Destino', c: 'nw', f: (x) => tx(x.bodega_destino) }, { l: 'Doc', c: 'nw', f: (x) => tx(x.origen_doc) }, { l: 'Pedido', c: 'nw', f: (x) => tx(tkDe(x).pedido1 || x.origen_num) }, { l: 'Doc', c: 'nw', f: (x) => tx(x.destino_doc) }, { l: 'Número', c: 'nw', f: (x) => tx(x.destino_num) }, { l: 'Imagen o vídeo', c: 'nw', f: (x) => (/^https?:\/\//i.test(x.evidencia || '') ? h('a', { href: x.evidencia.split(/\s+/)[0], target: '_blank', rel: 'noopener noreferrer', onclick: (e) => e.stopPropagation() }, 'Abrir ↗') : tx(x.evidencia)) }], p.parte, (x) => abrirProducto(x.id))), p.pie];
 };
 
 VISTAS.cartera = () => {
@@ -1205,17 +1216,152 @@ async function descargarExcel(nombre, hojas) {
   document.body.append(a); a.click(); a.remove(); toast('Excel descargado', 'ok');
 }
 const colsProductoXls = () => { const nLote = new Map(); for (const x of S.productos.values()) if (!vacio(x.lote)) nLote.set(x.lote, (nLote.get(x.lote) || 0) + 1);
-  return [{ h: 'ID', w: 10, v: (p) => p.id }, { h: 'Fecha', w: 12, t: 'fecha', v: (p) => tkDe(p).fecha_reporte }, { h: 'Novedad', w: 10, v: (p) => p.ticket_id }, { h: 'CC/NIT', w: 14, v: (p) => tkDe(p).cliente_identificacion }, { h: 'Nombre', w: 28, v: (p) => tkDe(p).cliente_nombre }, { h: 'Ref.', w: 10, v: (p) => p.ref }, { h: 'Gramaje', w: 9, t: 'n', v: (p) => (p.gramaje == null ? null : Number(p.gramaje)) }, { h: 'Cant.', w: 8, t: 'n', v: (p) => (p.cantidad == null ? null : Number(p.cantidad)) }, { h: 'Lote', w: 18, v: (p) => p.lote }, { h: '#', w: 6, t: 'n', v: (p) => nLote.get(p.lote) || null, sinTotal: 1 }, { h: 'Fecha Lote', w: 12, t: 'fecha', v: (p) => fechaLoteP(p) }, { h: 'Clasificación', w: 26, v: (p) => p.clasificacion }, { h: 'Motivo', w: 36, wrap: 1, v: (p) => tkDe(p).motivo }, { h: 'Acción física', w: 20, v: (p) => p.accion_fisica }, { h: 'Responsable', w: 16, v: (p) => p.responsable }, { h: 'Origen', w: 9, v: (p) => p.bodega_origen }, { h: 'Destino', w: 9, v: (p) => p.bodega_destino }, { h: 'Doc', w: 7, v: (p) => p.origen_doc }, { h: 'Número', w: 10, v: (p) => p.origen_num }, { h: 'Doc', w: 7, v: (p) => p.destino_doc }, { h: 'Número', w: 10, v: (p) => p.destino_num }, { h: 'Imagen o vídeo', w: 40, v: (p) => p.evidencia }]; };
+  return [{ h: 'ID', w: 10, v: (p) => p.id }, { h: 'Fecha', w: 12, t: 'fecha', v: (p) => tkDe(p).fecha_reporte }, { h: 'Novedad', w: 10, v: (p) => p.ticket_id }, { h: 'CC/NIT', w: 14, v: (p) => tkDe(p).cliente_identificacion }, { h: 'Nombre', w: 28, v: (p) => tkDe(p).cliente_nombre }, { h: 'Ref.', w: 10, v: (p) => p.ref }, { h: 'Gramaje', w: 9, t: 'n', v: (p) => (p.gramaje == null ? null : Number(p.gramaje)) }, { h: 'Cant.', w: 8, t: 'n', v: (p) => (p.cantidad == null ? null : Number(p.cantidad)) }, { h: 'Lote', w: 18, v: (p) => p.lote }, { h: '#', w: 6, t: 'n', v: (p) => nLote.get(p.lote) || null, sinTotal: 1 }, { h: 'Fecha Lote', w: 12, t: 'fecha', v: (p) => fechaLoteP(p) }, { h: 'Clasificación', w: 26, v: (p) => p.clasificacion }, { h: 'Motivo', w: 36, wrap: 1, v: (p) => tkDe(p).motivo }, { h: 'Acción física', w: 20, v: (p) => p.accion_fisica }, { h: 'Responsable', w: 16, v: (p) => p.responsable }, { h: 'Origen', w: 9, v: (p) => p.bodega_origen }, { h: 'Destino', w: 9, v: (p) => p.bodega_destino }, { h: 'Doc', w: 7, v: (p) => p.origen_doc }, { h: 'Pedido', w: 10, v: (p) => tkDe(p).pedido1 || p.origen_num }, { h: 'Doc', w: 7, v: (p) => p.destino_doc }, { h: 'Número', w: 10, v: (p) => p.destino_num }, { h: 'Imagen o vídeo', w: 40, v: (p) => p.evidencia }]; };
 function exportar(btn) {
   const T = [...S.tickets.values()].sort((a, b) => (a.historico === b.historico ? (a.num || 0) - (b.num || 0) : a.historico ? 1 : -1));
   const ancho = (f) => (f.t === 'area' ? 42 : f.t === 'cat' ? 30 : f.t === 'date' ? 12 : 16);
   return intenta(() => descargarExcel('Tickets respaldo ' + hoy(), [
     { nombre: 'Tickets', fijas: 1, cols: [{ h: 'ID', w: 11, v: (t) => t.id }, { h: 'Histórico', w: 9, v: (t) => (t.historico ? 'Sí' : '') }, { h: '# del cliente', w: 9, t: 'n', v: (t) => { const c = IDX.clientes.get(claveCliente(t)); return c ? c.tickets.length : null; } },
-      ...TF.map((f) => ({ h: f.l, w: ancho(f), wrap: f.t === 'area' || f.t === 'cat', t: f.t === 'date' ? 'fecha' : f.t === 'num' ? 'peso' : null, v: (t) => (f.t === 'num' ? (enP(t, f.k) ? 'P' : t[f.k] == null ? null : Number(t[f.k])) : t[f.k]) })),
+      ...TF.map((f) => ({ h: f.l, w: ancho(f), wrap: f.t === 'area' || f.t === 'cat', t: f.t === 'date' ? 'fecha' : f.t === 'num' ? 'peso' : null, v: (t) => (f.t === 'num' ? (enP(t, f.k) ? 'P' : t[f.k] == null ? null : Number(t[f.k])) : f.k === 'evidencias' && vacio(t.evidencias) && (IDX.prod.get(t.id) || []).length ? (IDX.prod.get(t.id) || []).length : t[f.k]) })),
       { h: 'Mes', w: 9, v: (t) => (t.fecha_reporte || '').slice(0, 7) }, { h: 'Datos adicionales', w: 40, wrap: 1, v: (t) => (t.extra ? Object.entries(t.extra).filter(([k]) => k !== '_p').map(([k, v]) => k + ': ' + v).join(' | ') : '') }, { h: 'Creado por', w: 18, v: (t) => t.creado_por_nombre }, { h: 'Modificado por', w: 18, v: (t) => t.actualizado_por_nombre }, { h: 'Modificado', w: 18, v: (t) => (t.actualizado_en || '').slice(0, 19).replace('T', ' ') }], filas: T },
     { nombre: 'Productos', fijas: 1, cols: colsProductoXls(), filas: [...S.productos.values()].sort((a, b) => (a.num || 0) - (b.num || 0)) },
     { nombre: 'Cartera', cols: [...CF.map((f) => ({ h: f.l, w: f.t === 'area' ? 42 : 18, wrap: f.t === 'area', t: f.t === 'date' ? 'fecha' : f.t === 'num' ? 'peso' : null, v: (c) => (f.t === 'num' ? (c[f.k] == null ? null : Number(c[f.k])) : c[f.k]) })), { h: 'Días', w: 8, t: 'n', v: (c) => dias(c.fecha_factura, c.fecha_solucion) }], filas: [...S.cartera.values()] },
     { nombre: 'Listas', cols: [{ h: 'Lista', w: 34, v: (c) => TIPOS_CAT[c.tipo] || c.tipo }, { h: 'Valor', w: 60, v: (c) => c.valor }, { h: 'Activo', w: 9, v: (c) => (c.activo ? 'Sí' : 'No') }], filas: S.catalogos.slice().sort((a, b) => a.tipo.localeCompare(b.tipo) || a.valor.localeCompare(b.valor, 'es')) }]), btn);
+}
+
+/* ===================== Excel con el formato del archivo original (Tickets - V3) ===================== */
+function exportarOriginal(btn) {
+  return intenta(async () => {
+    if (!window.ExcelJS) await cargarScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+    const wb = new ExcelJS.Workbook(); wb.created = new Date(); wb.calcProperties.fullCalcOnLoad = true;
+    const FU = 'Grandview', sol = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c } });
+    const BL = { style: 'thin', color: { argb: 'FFD0D0D0' } }, BORDE = { top: BL, bottom: BL, left: BL, right: BL };
+    const col = (n) => { let x = ''; for (; n > 0; n = Math.floor((n - 1) / 26)) x = String.fromCharCode(65 + ((n - 1) % 26)) + x; return x; };
+    const cab = (c, texto, color) => { c.value = texto; if (color) c.fill = sol(color); c.font = { name: FU, size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = BORDE; };
+    const fd = (iso) => (iso ? new Date(String(iso).slice(0, 10) + 'T00:00:00Z') : null);
+    const nt = (v) => (v == null || v === '' ? null : /^[1-9]\d{0,14}$/.test(String(v)) ? Number(v) : v);
+    const dato = (c, v, fill, fmt, extra) => { c.value = v == null || v === '' ? null : v; if (fill) c.fill = sol(fill); c.font = Object.assign({ name: FU, size: 10 }, extra || {}); c.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true }; c.border = BORDE; if (fmt) c.numFmt = fmt; };
+    const PAR = "'Parámetros'!";
+    const cfP = (ws, ref) => ws.addConditionalFormatting({ ref, rules: [{ type: 'cellIs', operator: 'equal', formulae: ['"P"'], priority: 1, style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFCE8B2' } } } }] });
+    const cfEstado = (ws, ref, reglas) => ws.addConditionalFormatting({ ref, rules: reglas.map(([t, bg, fg], i) => ({ type: 'containsText', operator: 'containsText', text: t, priority: i + 2, style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF' + bg } }, font: { color: { argb: 'FF' + fg } } } })) });
+    const cat = (tipo) => S.catalogos.filter((c) => c.tipo === tipo && c.activo).map((c) => c.valor).sort((a, b) => a.localeCompare(b, 'es'));
+    const LIS = { B: cat('problema'), C: cat('motivo'), D: cat('solucion'), F: cat('area'), G: cat('responsable'), H: cat('tipo'), I: cat('clasificacion_pnc'), J: cat('impacto') };
+    const rango = (L) => PAR + '$' + L + '$3:$' + L + '$' + Math.max(3, LIS[L].length + 2);
+
+    /* ---------- Tickets ---------- */
+    const T = [...S.tickets.values()].filter((t) => !t.historico).sort((a, b) => (a.num || 0) - (b.num || 0) || a.id.localeCompare(b.id));
+    const P = [...S.productos.values()].sort((a, b) => (a.num || 0) - (b.num || 0));
+    const finT = T.length + 2 + 20, finP = P.length + 3 + 20, RT = (L) => 'Tickets!$' + L + '$3:$' + L + '$' + finT, RP = (L) => 'Productos!$' + L + '$4:$' + L + '$' + finP;
+    const D = '262626', AZ = '21427A', AZc = 'D9E7FD', nP = (t) => (IDX.prod.get(t.id) || []).length;
+    const num = (t, k) => (enP(t, k) ? 'P' : t[k] == null ? null : Number(t[k]));
+    const TC = [ // encabezado, ancho, grupo, color grupo/encabezado, relleno de datos, valor(t, fila), formato
+      ['ID', 8, '', D, D, (t) => t.id], ['Identificación', 15, 'Cliente', AZ, AZc, (t) => nt(t.cliente_identificacion)], ['Nombre', 17.6, 'Cliente', AZ, AZc, (t) => t.cliente_nombre], ['WhatsApp', 17.1, 'Cliente', AZ, AZc, (t) => nt(t.cliente_whatsapp), '0'],
+      ['#', 6.3, 'Cliente', AZ, AZc, (t, r) => ({ formula: 'COUNTIF($B$3:$B$' + finT + ',B' + r + ')' })], ['Fecha del reporte', 13.4, '', D, 'F2F2F2', (t) => fd(t.fecha_reporte), 'dd/mm/yyyy'], ['Estado', 14.4, '', D, 'FFFFFF', (t) => t.estado], ['Imp', 9.3, '', D, 'FFFFFF', (t) => t.impacto], ['Observación', 16.7, '', D, 'F4FAFF', (t) => t.observacion],
+      ['Tipo', 11.7, 'Problema', '741B47', 'FFFFFF', (t) => t.tipo], ['Categoría', 18.7, 'Problema', '741B47', 'FFFFFF', (t) => t.categoria], ['✓', 7.7, 'Problema', '741B47', 'FFFFFF', (t, r) => ({ formula: 'IF(COUNTIF(' + rango('B') + ',K' + r + ')=1,"OK","Error")' })], ['Descripción', 21.6, 'Problema', '741B47', 'FFFFFF', (t) => t.descripcion],
+      ['Fotos o vídeos', 7.6, 'Problema', '741B47', 'FFFFFF', (t, r) => (vacio(t.evidencias) && nP(t) ? { formula: 'COUNTIF(' + RP('C') + ',A' + r + ')', result: nP(t) } : t.evidencias)],
+      ['Categoría', 20.6, 'Motivo', '134F5C', 'E8F7F8', (t) => t.motivo], ['Explicación', 23, 'Motivo', '134F5C', 'E8F7F8', (t) => t.explicacion], ['Área', 14.6, 'Motivo', '134F5C', 'E8F7F8', (t) => t.area], ['Responsable', 13, 'Motivo', '134F5C', 'E8F7F8', (t) => t.responsable],
+      ['Categoría Solución', 11.9, 'Solución', '0B8043', 'EDF8E9', (t) => t.solucion1], ['Categoría Solución', 13, 'Solución', '0B8043', 'EDF8E9', (t) => t.solucion2], ['Categoría Solución', 13, 'Solución', '0B8043', 'EDF8E9', (t) => t.solucion3], ['Argumenta la solución', 18.9, 'Solución', '0B8043', 'EDF8E9', (t) => t.solucion_argumento],
+      ['Envío 1', 14.9, 'Guías', '002060', 'FFFFFF', (t) => nt(t.envio1), '0'], ['Envio 2', 13, 'Guías', '002060', 'FFFFFF', (t) => nt(t.envio2), '0'], ['Envio 3', 13, 'Guías', '002060', 'FFFFFF', (t) => nt(t.envio3), '0'],
+      ['Pedido 1', 7.6, 'Pedido', '351C75', 'FFFFFF', (t) => nt(t.pedido1)], ['Factura 1', 13, 'Pedido', '351C75', 'FFFFFF', (t) => nt(t.factura1)], ['Nota crédito', 13, 'Pedido', '351C75', 'FFFFFF', (t) => nt(t.nota_credito)], ['Saldo NC (Sin IVA)', 9.9, 'Pedido', '351C75', 'FFFFFF', (t) => num(t, 'saldo_nc'), '"$"#,##0'], ['Pedido 2', 7.6, 'Pedido', '351C75', 'FFFFFF', (t) => nt(t.pedido2)], ['Cupón', 13.1, 'Pedido', '351C75', 'FFFFFF', (t) => t.cupon],
+      ['Concepto', 15.9, 'Deducciones', '0B5394', 'FFFFFF', (t) => t.deduccion_concepto], ['Valor', 13.9, 'Deducciones', '0B5394', 'FFFFFF', (t) => num(t, 'deduccion_valor'), '"$"#,##0'], ['Estado', 9.4, 'Deducciones', '0B5394', 'FFFFFF', (t) => t.deduccion_estado],
+      ['Mes', 9.4, '', D, 'FFFFFF', (t, r) => ({ formula: 'IF(F' + r + '="","",TEXT(F' + r + ',"yyyy-mm"))', result: (t && t.fecha_reporte ? t.fecha_reporte.slice(0, 7) : '') })]];
+    const wt = wb.addWorksheet('Tickets', { views: [{ state: 'frozen', xSplit: 1, ySplit: 2 }] });
+    TC.forEach((c, i) => { wt.getColumn(i + 1).width = c[1]; cab(wt.getCell(1, i + 1), null, c[3]); cab(wt.getCell(2, i + 1), c[0], c[3]); });
+    wt.getColumn(12).hidden = true; wt.getRow(1).height = 22.5; wt.getRow(2).height = 48;
+    for (let i = 0; i < TC.length;) { let j = i; while (j + 1 < TC.length && TC[j + 1][2] === TC[i][2] && TC[i][2]) j++; if (TC[i][2]) { wt.getCell(1, i + 1).value = TC[i][2]; if (j > i) wt.mergeCells(1, i + 1, 1, j + 1); } i = j + 1; }
+    const maxT = maxNum(S.tickets);
+    for (let k = 0; k < T.length + 20; k++) {
+      const t = T[k] || null, r = k + 3, row = wt.getRow(r);
+      TC.forEach((c, i) => { let v = t ? c[5](t, r) : i === 0 ? 'NL' + (maxT + k - T.length + 1) : [4, 11, 34].includes(i) ? c[5]({}, r) : null; dato(row.getCell(i + 1), v, c[4], c[6], i === 0 ? { bold: true, color: { argb: 'FFFFFFFF' } } : null); });
+      if (t) row.height = 30;
+    }
+    wt.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: TC.length } };
+    const dv = (ws, ref, f) => ws.dataValidations.add(ref, { type: 'list', allowBlank: true, showErrorMessage: false, formulae: [f] });
+    dv(wt, 'G3:G' + finT, '"Resuelta,Descartada,En revisión"'); [['H', 'J'], ['J', 'H'], ['K', 'B'], ['O', 'C'], ['Q', 'F'], ['R', 'G'], ['S', 'D'], ['T', 'D'], ['U', 'D']].forEach(([c, L]) => { if (LIS[L].length) dv(wt, c + '3:' + c + finT, rango(L)); });
+    cfP(wt, 'B3:AH' + finT); cfEstado(wt, 'G3:G' + finT, [['Resuelta', 'C6EFCE', '006100'], ['En revisión', 'FFEB9C', '9C5700'], ['Descartada', 'D9D9D9', '404040']]);
+
+    /* ---------- Productos ---------- */
+    const VE = '235F63', RO = '75211A', idx = (L, r) => 'INDEX(' + RT(L) + ',MATCH(C' + r + ',' + RT('A') + ',0))', bus = (L, r) => ({ formula: 'IFERROR(IF(' + idx(L, r) + '="","",' + idx(L, r) + '),"Error")' });
+    const fLote = (r) => { const I = 'I' + r, B = 'B' + r, an = (d) => '(FLOOR(YEAR(' + B + '),10)+' + d + '-IF(FLOOR(YEAR(' + B + '),10)+' + d + '>YEAR(' + B + '),10,0))';
+      return 'IF(OR(' + I + '="",LEN(' + I + ')<5),"-",IFERROR(IF(AND(UPPER(LEFT(' + I + ',1))="L",ISNUMBER(VALUE(MID(' + I + ',2,4)))),DATE(' + an('VALUE(MID(' + I + ',2,1))') + ',1,1)+VALUE(MID(' + I + ',3,3))-1,IF(AND(UPPER(LEFT(' + I + ',1))="P",ISNUMBER(VALUE(MID(' + I + ',2,6)))),DATE(' + an('VALUE(MID(' + I + ',7,1))') + ',VALUE(MID(' + I + ',5,2)),VALUE(MID(' + I + ',3,2))),DATE(2000+VALUE(LEFT(' + I + ',2)),VALUE(MID(' + I + ',3,2)),VALUE(MID(' + I + ',5,2))))),"-"))'; };
+    const PCo = [['-', 10, '', D, 'F2F2F2', (p) => p.id], ['Fecha', 11.9, '', D, 'F2F2F2', (p, r) => Object.assign(bus('F', r), { result: fd(tkDe(p || {}).fecha_reporte) || 'Error' }), 'dd/mm/yyyy'], ['Novedad', 9.7, '', VE, 'FFFFFF', (p) => p.ticket_id], ['CC/NIT', 13, '', VE, 'F2F2F2', (p, r) => bus('B', r)], ['Nombre', 17.4, '', VE, 'F2F2F2', (p, r) => bus('C', r)],
+      ['Ref.', 11.6, '', '0B5394', 'FFFFFF', (p) => p.ref], ['Gramaje', 10.3, '', '0B5394', 'FFFFFF', (p) => (p.gramaje == null ? null : Number(p.gramaje)), '0.00'], ['Cant.', 6.7, '', '0B5394', 'FFFFFF', (p) => (p.cantidad == null ? null : Number(p.cantidad))], ['Lote', 17.3, '', '0B5394', 'FFFFFF', (p) => p.lote],
+      ['#', 6.3, '', '0B5394', 'FFFFFF', (p, r) => ({ formula: 'IF(I' + r + '="","",COUNTIF($I$4:$I$' + finP + ',I' + r + '))' }), '0'], ['Fecha Lote', 17.3, '', '0B5394', 'FFFFFF', (p, r) => ({ formula: fLote(r), result: fd(fechaLoteP(p || {})) || '-' }), 'dd/mm/yyyy'],
+      ['Clasificación', 19.3, '', '0B8043', 'E6EFFE', (p) => p.clasificacion], ['Motivo', 25.1, '', '0B8043', 'E6EFFE', (p, r) => bus('O', r)], ['Acción física', 14.4, '', '0B8043', 'FFFFFF', (p) => p.accion_fisica], ['Responsable', 13, '', '0B8043', 'FFFFFF', (p) => p.responsable],
+      ['Origen', 9, '', '351C75', 'FFFFFF', (p) => p.bodega_origen], ['Destino', 13, '', '351C75', 'FFFFFF', (p) => p.bodega_destino], ['Doc', 7.6, 'Factura de origen', RO, 'FFFFFF', (p) => p.origen_doc], ['Pedido', 10.9, 'Factura de origen', RO, 'FFFFFF', (p, r) => (p.origen_num ? nt(p.origen_num) : { formula: 'IFERROR(IF(' + idx('Z', r) + '="","",' + idx('Z', r) + '),"")' })],
+      ['Doc', 6.3, 'Traslado o NC', RO, 'FFFFFF', (p) => p.destino_doc], ['Número', 9.1, 'Traslado o NC', RO, 'FFFFFF', (p) => nt(p.destino_num)], ['Imagen o vídeo', 16, '', '674EA7', 'FFFFFF', (p) => p.evidencia]];
+    const wp = wb.addWorksheet('Productos', { views: [{ state: 'frozen', xSplit: 1, ySplit: 3 }] });
+    PCo.forEach((c, i) => { wp.getColumn(i + 1).width = c[1]; cab(wp.getCell(1, i + 1), null, c[3]); cab(wp.getCell(2, i + 1), c[2] || null, c[3]); cab(wp.getCell(3, i + 1), c[0], c[3]); });
+    wp.mergeCells('R2:S2'); wp.mergeCells('T2:U2'); [1, 2, 3].forEach((r) => (wp.getRow(r).height = 25.5));
+    const maxP = maxNum(S.productos), FORM_P = [1, 3, 4, 9, 10, 12, 18];
+    for (let k = 0; k < P.length + 20; k++) { const p = P[k] || null, r = k + 4, row = wp.getRow(r); PCo.forEach((c, i) => dato(row.getCell(i + 1), p ? c[5](p, r) : i === 0 ? 'PNC' + String(maxP + k - P.length + 1).padStart(3, '0') : FORM_P.includes(i) ? (({ formula }) => ({ formula }))(c[5]({}, r)) : null, c[4], c[6])); }
+    wp.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: PCo.length } };
+    if (LIS.I.length) dv(wp, 'L4:L' + finP, rango('I')); dv(wp, 'R4:R' + finP, '"FV,PV,DP,TR,NC,-"'); dv(wp, 'T4:T' + finP, '"FV,PV,DP,TR,NC"'); cfP(wp, 'F4:V' + finP);
+
+    /* ---------- Informe de productos ---------- */
+    const wi = wb.addWorksheet('Informe de productos'); wi.getColumn(1).width = 2.2; wi.getColumn(2).width = 4.8; wi.getColumn(3).width = 19.4; for (let c = 4; c <= 34; c++) wi.getColumn(c).width = 11.5; wi.getColumn(35).width = 9;
+    const tit = (c, v) => { c.value = v; c.font = { name: FU, size: 13, bold: true }; }, sub = (c, v, fmt) => { c.value = v; c.fill = sol('DDEBF7'); c.font = { name: FU, size: 10, bold: true }; c.border = BORDE; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; if (fmt) c.numFmt = fmt; };
+    tit(wi.getCell('B2'), 'Informe de productos – reportes por día y lotes más afectados (últimos 3 meses)');
+    const mesCab = (c, formula) => { cab(c, { formula }, '1F4E79'); c.numFmt = 'mmmm yyyy'; c.alignment = { horizontal: 'left', vertical: 'middle' }; };
+    [6, 11, 16].forEach((r0, k) => {
+      mesCab(wi.getCell(r0, 3), k === 0 ? 'DATE(YEAR(MAX(' + RP('B') + ')),MONTH(MAX(' + RP('B') + '))-2,1)' : 'EDATE(C' + (r0 - 5) + ',1)'); wi.mergeCells(r0, 3, r0, 35);
+      sub(wi.getCell(r0 + 1, 3), 'Fecha'); sub(wi.getCell(r0 + 2, 3), 'Reportes'); sub(wi.getCell(r0 + 3, 3), 'Sobres'); sub(wi.getCell(r0 + 1, 35), 'Total');
+      for (let c = 4; c <= 34; c++) { const L = col(c), A = col(c - 1), f = r0 + 1;
+        sub(wi.getCell(f, c), { formula: c === 4 ? '$C' + r0 : 'IF(' + A + f + '="","",IF(' + A + f + '+1>EOMONTH($C' + r0 + ',0),"",' + A + f + '+1))' }, 'dd/mm');
+        dato(wi.getCell(f + 1, c), { formula: 'IF(' + L + f + '="","",COUNTIF(' + RP('B') + ',' + L + f + '))' }, null, '#,##0;-#,##0;"-"'); dato(wi.getCell(f + 2, c), { formula: 'IF(' + L + f + '="","",SUMIF(' + RP('B') + ',' + L + f + ',' + RP('H') + '))' }, null, '#,##0;-#,##0;"-"'); }
+      dato(wi.getCell(r0 + 2, 35), { formula: 'SUM(D' + (r0 + 2) + ':AH' + (r0 + 2) + ')' }, 'F2F2F2', '#,##0', { bold: true }); dato(wi.getCell(r0 + 3, 35), { formula: 'SUM(D' + (r0 + 3) + ':AH' + (r0 + 3) + ')' }, 'F2F2F2', '#,##0', { bold: true });
+    });
+    tit(wi.getCell('B21'), '2. Lotes más afectados');
+    const fP = (p) => tkDe(p).fecha_reporte || '', ult = P.map(fP).filter(Boolean).sort().pop() || hoy(), [uy, um] = ult.split('-').map(Number);
+    const CL = ['Lote', 'Ref.', 'Motivo', 'Desde', 'Días fab.', 'Clientes', 'Reportes', 'Unidades']; cab(wi.getCell('B22'), '#', '1F4E79'); wi.mergeCells('B22:B23');
+    [0, 1, 2].forEach((k) => {
+      const mes = new Date(Date.UTC(uy, um - 3 + k, 1)).toISOString().slice(0, 7), c0 = 3 + k * 8; mesCab(wi.getCell(22, c0), ['C6', 'C11', 'C16'][k]); wi.mergeCells(22, c0, 22, c0 + 7); CL.forEach((t, i) => sub(wi.getCell(23, c0 + i), t));
+      const m = new Map(); for (const p of P) { if (fP(p).slice(0, 7) !== mes || vacio(p.lote) || esP(p.lote) || /sin lote|no identificado/i.test(p.lote)) continue; let l = m.get(p.lote); if (!l) m.set(p.lote, (l = { lote: p.lote, ref: p.ref, mot: {}, desde: fP(p), fl: fechaLoteP(p), cl: new Set(), n: 0, u: 0 })); l.n++; l.u += Number(p.cantidad) || 0; if (fP(p) < l.desde) l.desde = fP(p); l.cl.add(tkDe(p).cliente_identificacion || p.ticket_id); const mo = tkDe(p).motivo; if (mo) l.mot[mo] = (l.mot[mo] || 0) + 1; }
+      [...m.values()].sort((a, b) => b.n - a.n || b.u - a.u).slice(0, 15).forEach((l, i) => { const r = 24 + i; [l.lote, l.ref, (Object.entries(l.mot).sort((a, b) => b[1] - a[1])[0] || [''])[0], fd(l.desde), l.fl ? dias(l.fl, l.desde) : '-', l.cl.size, l.n, l.u].forEach((v, j) => dato(wi.getCell(r, c0 + j), v, null, j === 3 ? 'dd/mm/yyyy' : null)); });
+    });
+    for (let i = 0; i < 15; i++) sub(wi.getCell(24 + i, 2), i + 1);
+    wi.getCell('B40').value = 'Las filas de fecha, reportes y sobres son fórmulas que leen la hoja Productos. La tabla de lotes más afectados se calculó al descargar el archivo (' + fDMY(hoy()) + ').'; wi.getCell('B40').font = { name: FU, size: 9, italic: true, color: { argb: 'FF666666' } };
+
+    /* ---------- Cartera ---------- */
+    const wc = wb.addWorksheet('Cartera', { views: [{ state: 'frozen', ySplit: 1 }] }); const Cs = [...S.cartera.values()];
+    const CC = [['Nombre', 35.9, 'nombre'], ['Cédula', 13, 'cedula'], ['Factura', 9.3, 'factura'], ['Fecha Factura', 14, 'fecha_factura', 'dd/mm/yyyy'], ['NombreRepresentante', 21.6, 'representante'], ['ImporteVencimiento', 20.7, 'importe', '"$" #,##0'], ['Novedad Contabilidad', 66, 'novedad'], ['Estado', 11.4, 'estado'], ['Revisado por (Servicio al Cliente)', 21, 'revisado_por'], ['Fecha Revisión', 13, 'fecha_revision', 'dd/mm/yyyy'], ['Observaciones Servicio al Cliente', 45.7, 'observaciones'], ['Acción / Solución Aplicada', 30, 'accion'], ['Comprobante', 18, 'comprobante'], ['Fecha Solución', 18.1, 'fecha_solucion', 'dd/mm/yyyy'], ['Días en Gestión', 13, null, '0']];
+    CC.forEach((c, i) => { wc.getColumn(i + 1).width = c[1]; cab(wc.getCell(1, i + 1), c[0], '009EE3'); }); wc.getRow(1).height = 32;
+    Cs.forEach((x, k) => { const r = k + 2; CC.forEach((c, i) => dato(wc.getCell(r, i + 1), c[2] === null ? { formula: 'IF($D' + r + '="","",IF($N' + r + '<>"",$N' + r + '-$D' + r + ',TODAY()-$D' + r + '))' } : /^fecha/.test(c[2]) ? fd(x[c[2]]) : c[2] === 'importe' ? (x.importe == null ? null : Number(x.importe)) : nt(x[c[2]]), i >= 2 && i <= 6 ? AZc : null, c[3])); });
+    dv(wc, 'H2:H' + (Cs.length + 200), '"Pendiente,En revisión,Resuelto,Cobrar"'); cfEstado(wc, 'H2:H' + (Cs.length + 200), [['Pendiente', 'FFF2CC', '7F6000'], ['En revisión', 'DEEBF7', '1F4E79'], ['Resuel', 'D1F1DA', '0B6B33']]);
+
+    /* ---------- Dashboard (tablas con fórmulas en lugar de tablas dinámicas) ---------- */
+    const wd = wb.addWorksheet('Dashboard'); wd.getColumn(1).width = 2.2; wd.getColumn(2).width = 52; for (let c = 3; c <= 7; c++) wd.getColumn(c).width = 14;
+    tit(wd.getCell('B2'), 'TRIBU NATURAL PETS · INFORME DE NOVEDADES'); wd.getCell('B3').value = 'Tablas con fórmulas que leen la hoja Tickets. Cambia los meses de la fila 5 para ver otro periodo.'; wd.getCell('B3').font = { name: FU, size: 9, italic: true, color: { argb: 'FF666666' } };
+    const ultT = T.map((t) => t.fecha_reporte).filter(Boolean).sort().pop() || hoy(), [ty, tm] = ultT.split('-').map(Number);
+    cab(wd.getCell('B5'), 'Mes', D); for (let k = 0; k < 4; k++) { const c = wd.getCell(5, 3 + k); cab(c, new Date(Date.UTC(ty, tm - 4 + k, 1)), D); c.numFmt = 'mmm yyyy'; } cab(wd.getCell('G5'), 'Total', D);
+    const enMes = (c) => RT('F') + ',">="&' + c + '$5,' + RT('F') + ',"<"&EDATE(' + c + '$5,1)'; let fila = 7;
+    const d0 = new Date(Date.UTC(ty, tm - 4, 1)).toISOString().slice(0, 7), Tp = T.filter((t) => (t.fecha_reporte || '') >= d0);
+    const bloque = (titulo, L, valores, color) => {
+      cab(wd.getCell(fila, 2), titulo, color); for (let c = 3; c <= 7; c++) cab(wd.getCell(fila, c), null, color); fila++; const ini = fila;
+      valores.forEach((v) => { dato(wd.getCell(fila, 2), v); for (let k = 0; k < 4; k++) { const c = col(3 + k); dato(wd.getCell(fila, 3 + k), { formula: 'COUNTIFS(' + RT(L) + ',$B' + fila + ',' + enMes(c) + ')' }, null, '#,##0;-#,##0;"-"'); } dato(wd.getCell(fila, 7), { formula: 'SUM(C' + fila + ':F' + fila + ')' }, 'F2F2F2', '#,##0', { bold: true }); fila++; });
+      dato(wd.getCell(fila, 2), 'Total', 'F2F2F2', null, { bold: true }); for (let c = 3; c <= 7; c++) dato(wd.getCell(fila, c), { formula: 'SUM(' + col(c) + ini + ':' + col(c) + (fila - 1) + ')' }, 'F2F2F2', '#,##0', { bold: true }); fila += 2;
+    };
+    const top = (k, n) => contar(Tp, (t) => t[k], n).map((x) => x[0]);
+    bloque('Estado', 'G', ESTADOS, D); bloque('Categoría del problema', 'K', top('categoria', 20), '741B47'); bloque('Motivo', 'O', top('motivo', 20), '134F5C'); bloque('Área', 'Q', top('area', 12), '134F5C'); bloque('Responsable', 'R', top('responsable', 20), '134F5C'); bloque('Solución', 'S', top('solucion1', 15), '0B8043');
+    cab(wd.getCell(fila, 2), 'Valores', '351C75'); for (let c = 3; c <= 7; c++) cab(wd.getCell(fila, c), null, '351C75'); fila++;
+    [['Notas crédito (sin IVA)', 'AC'], ['Deducciones', 'AG']].forEach(([t, L]) => { dato(wd.getCell(fila, 2), t); for (let k = 0; k < 4; k++) dato(wd.getCell(fila, 3 + k), { formula: 'SUMIFS(' + RT(L) + ',' + enMes(col(3 + k)) + ')' }, null, '"$" #,##0'); dato(wd.getCell(fila, 7), { formula: 'SUM(C' + fila + ':F' + fila + ')' }, 'F2F2F2', '"$" #,##0', { bold: true }); fila++; });
+
+    /* ---------- Parámetros ---------- */
+    const wpa = wb.addWorksheet('Parámetros'); const HP = { B: ['Problema', 41, 'D9EAD3'], C: ['Motivo', 40, 'D0E0E3'], D: ['Solución', 24, 'EDF8E9'], F: ['Área', 19, 'FFFFFF'], G: ['Resp.', 15, 'FFFFFF'], H: ['Tipo', 13, 'FFFFFF'], I: ['Clasificación (productos)', 28, 'E6EFFE'], J: ['Impacto', 13, 'FFFFFF'] };
+    for (const L in HP) { const c = wpa.getColumn(L); c.width = HP[L][1]; cab(wpa.getCell(L + '2'), HP[L][0], D); LIS[L].forEach((v, i) => dato(wpa.getCell(L + (i + 3)), v, HP[L][2])); }
+
+    /* ---------- Tickets anteriores a agosto ---------- */
+    const wh = wb.addWorksheet('Tickets anteriores a agosto', { views: [{ state: 'frozen', ySplit: 1 }] }); const Hs = [...S.tickets.values()].filter((t) => t.historico).sort((a, b) => (a.num || 0) - (b.num || 0));
+    const ex = (t, k) => (t.extra ? t.extra[k] : null), M = '674EA7';
+    const HC = [['Estado', M, (t) => ({ Resuelta: 'C', 'En revisión': 'A', Descartada: 'D' })[t.estado]], ['ID', M, (t) => t.id], ['Fecha del reporte', M, (t) => fd(t.fecha_reporte), 'dd/mm/yy'], ['Doc. de identidad', M, (t) => nt(t.cliente_identificacion)], ['Nombre', M, (t) => t.cliente_nombre], ['WhatsApp', M, (t) => nt(t.cliente_whatsapp), '0'], ['Obs.', M, (t) => ex(t, 'Obs.')], ['Problema', '741B47', (t) => t.categoria], ['Impacto', '741B47', (t) => t.impacto], ['Área', '741B47', (t) => t.area], ['Descripción del problema', '741B47', (t) => t.descripcion], ['Motivo por el cual se presenta el problema', '134F5C', (t) => t.explicacion], ['Resp.', '134F5C', (t) => t.responsable], ['Solución', '0B8043', (t) => t.solucion1], ['Guía de despacho', M, (t) => nt(t.envio1), '0'], ['Guía de devolución', M, (t) => nt(t.envio2), '0'], ['Producto', '0B5394', (t) => ex(t, 'Producto')], ['Lote', '0B5394', (t) => ex(t, 'Lote')], ['Pedido 1', '351C75', (t) => nt(t.pedido1)], ['Valor $', '351C75', (t) => nt(ex(t, 'Valor $'))], ['Factura 1', '351C75', (t) => nt(t.factura1)], ['NC/DV', M, (t) => nt(t.nota_credito)], ['Pedido 2', '351C75', (t) => nt(t.pedido2)], ['Cupón', M, (t) => t.cupon], ['Revisado', M, (t) => ex(t, 'Revisado')], ['Proceso / Estado actual', M, (t) => t.observacion], ['Evidencia', M, (t) => t.evidencias], ['Costo 🔗', M, (t) => ex(t, 'Costo (enlace)')], ['Costo 💰', M, (t) => nt(ex(t, 'Costo $'))], ['Deducción', M, (t) => (t.deduccion_valor != null ? Number(t.deduccion_valor) : t.deduccion_concepto)], ['Plan de mejora', M, (t) => ex(t, 'Plan de mejora')]];
+    HC.forEach((c, i) => { wh.getColumn(i + 1).width = i === 6 || i === 10 || i === 11 || i === 25 ? 28 : 13; cab(wh.getCell(1, i + 1), c[0], c[1]); }); wh.getRow(1).height = 33.6;
+    Hs.forEach((t, k) => HC.forEach((c, i) => dato(wh.getCell(k + 2, i + 1), c[2](t), null, c[3])));
+    wh.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: HC.length } }; cfEstado(wh, 'A2:A' + (Hs.length + 2), [['A', 'FFEB9C', '9C5700'], ['C', 'C6EFCE', '006100']]);
+
+    const buf = await wb.xlsx.writeBuffer();
+    const a = h('a', { href: URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), download: 'Tickets - formato original ' + hoy() + '.xlsx' });
+    document.body.append(a); a.click(); a.remove(); toast('Excel con formato original descargado', 'ok');
+  }, btn);
 }
 
 /* ===================== Estructura general ===================== */
@@ -1244,7 +1390,7 @@ function pintarApp() {
           h('button', { onclick: async () => { await api.salir(); location.reload(); } }, 'Cerrar sesión')))),
       h('div', { class: 'main' },
         h('div', { class: 'top' }, h('input', { class: 'busca', type: 'search', placeholder: 'Buscar ticket, cliente, cédula, pedido, guía…', 'aria-label': 'Buscar en todos los tickets', onkeydown: (e) => { if (e.key === 'Enter') { S.f.tickets = { q: e.target.value, estado: '', categoria: '', area: '', responsable: '', desde: '', hasta: '', hist: true, pag: 0 }; e.target.value = ''; ir('tickets'); } } }),
-          h('span', { class: 'sp' }), h('span', { class: 'sync', id: 'sync' }), h('button', { class: 'btn', title: 'Traer los cambios de los demás usuarios', onclick: (e) => intenta(() => sincronizar(false), e.target) }, 'Actualizar'), h('button', { class: 'btn', onclick: (e) => exportar(e.target), title: 'Descargar todo en un archivo de Excel' }, 'Exportar Excel'),
+          h('span', { class: 'sp' }), h('span', { class: 'sync', id: 'sync' }), h('button', { class: 'btn', title: 'Traer los cambios de los demás usuarios', onclick: (e) => intenta(() => sincronizar(false), e.target) }, 'Actualizar'), h('button', { class: 'btn', onclick: (e) => exportar(e.target), title: 'Copia liviana de todo, sin fórmulas' }, 'Respaldo Excel'), h('button', { class: 'btn', onclick: (e) => exportarOriginal(e.target), title: 'El mismo formato del archivo Tickets - V3, con sus hojas, colores y fórmulas' }, 'Excel formato original'),
           puedeEditar() ? h('button', { class: 'btn pri', onclick: () => abrirTicket(null) }, '+ Nuevo ticket') : null),
         h('main', { class: 'cont', id: 'cont' }))),
     h('div', { class: 'toasts', id: 'toasts', 'aria-live': 'polite' }));
