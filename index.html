@@ -80,6 +80,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-spa
 .cols{display:flex;align-items:stretch;gap:3px;height:180px}.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.cz{flex:1;width:100%;display:flex;align-items:flex-end}.cbar{width:100%;background:var(--pri);border-radius:3px 3px 0 0;min-height:1px}.cv{font-size:10.5px;font-weight:600;height:15px}.ce{font-size:10.5px;color:var(--mut);padding-top:2px}
 .mini table{font-size:11.5px}.mini th,.mini td{padding:4px 5px}.mini th{position:static}
 .prodnuevo{background:#fafbf9;margin-top:8px}.prodbtn{border-color:var(--pri);color:var(--pri)}
+.c.mal input,.c.mal textarea{border-color:var(--bad)!important;background:var(--bad-l)!important}.c.mal>span:first-child{color:var(--bad)}
 @media print{.side,.top,.filtros,.btn,.toasts,.pag{display:none!important}.app{display:block;height:auto}.main,.cont{height:auto;overflow:visible;padding:0}.tw{overflow:visible;border:0}body{background:#fff;font-size:11px}.card,.kpi{break-inside:avoid}.dash{display:block}.cbar,.barras .b{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 </style>
@@ -631,15 +632,21 @@ function campo(f, valor, soloLectura) {
   return { lab, inp, f };
 }
 function leerCampo(c) {
-  const v = c.inp.value.trim(); c.malo = false;
-  if (v === '') return null;
-  if (c.f.t === 'date') { const i = parseDMY(v); if (i === undefined) { c.malo = true; return null; } return i; }
-  if (c.f.t === 'num') {
-    if (esP(v)) return 'P';
-    const x = v.replace(/[^\d.,-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
-    const n = Number(x); if (!/\d/.test(x) || !isFinite(n)) { c.malo = true; return null; } return n;
-  }
-  return v;
+  let v = c.inp.value.trim(); let malo = false, r = v;
+  if (/^[-–—]+$/.test(v)) v = ''; // en el Excel el guion significaba "sin dato"
+  if (v === '') r = null;
+  else if (c.f.t === 'date') { const i = parseDMY(v); if (i === undefined) { malo = true; r = null; } else r = i; }
+  else if (c.f.t === 'num') {
+    if (esP(v)) r = 'P';
+    else { const x = v.replace(/[^\d.,-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = Number(x); if (!/\d/.test(x) || !isFinite(n)) { malo = true; r = null; } else r = n; }
+  } else r = v;
+  c.malo = malo; if (c.lab) c.lab.classList.toggle('mal', malo);
+  return r;
+}
+function avisaMalos(cs) { // dice cuál campo está mal escrito y lleva hasta él
+  const m = cs.filter((c) => c.malo); if (!m.length) return false;
+  toast('Revisa ' + (m.length > 1 ? 'estos campos' : 'este campo') + ': ' + m.map((c) => c.f.l + ' ("' + c.inp.value.trim() + '")').join(', ') + '. ' + (m.some((c) => c.f.t === 'date') ? 'Las fechas van como día/mes/año (05/12/2026). ' : '') + (m.some((c) => c.f.t === 'num') ? 'En los valores escribe solo el número, la letra P si está pendiente, o déjalo vacío.' : ''), 'err');
+  m[0].lab.scrollIntoView({ block: 'center', behavior: 'smooth' }); m[0].inp.focus(); return true;
 }
 function ponValor(c, v) { const x = v == null ? '' : v; if (c.inp._set) c.inp._set(String(x)); else c.inp.value = c.f.t === 'date' ? fDMY(x) : String(x); if (c.f.t === 'date') c.inp.dispatchEvent(new Event('change')); }
 function tabla(cols, filas, alClic, vacioMsg) {
@@ -706,7 +713,7 @@ function abrirTicket(id, pre) {
   const marcarFaltas = () => {
     const v = valores(); const fa = faltantes(v), pp = camposP(v);
     TF.forEach((f) => C[f.k].lab.classList.toggle('falta', (!!f.req && vacio(v[f.k]) && !nuevo) || enP(v, f.k)));
-    avisoFalta.replaceChildren(...[!nuevo && fa.length ? h('div', { class: 'aviso' }, 'Faltan ' + fa.length + ' datos para completar el ticket: ', fa.map((f) => h('span', { class: 'chip falta' }, f.l))) : null, pp.length ? h('div', { class: 'aviso bad' }, 'Campos marcados con P (pendiente). El ticket no se puede marcar como Resuelta hasta reemplazarlos por el dato real: ', pp.map((f) => h('span', { class: 'chip falta' }, f.l))) : null].filter(Boolean));
+    avisoFalta.replaceChildren(...[!nuevo && fa.length ? h('div', { class: 'aviso' }, 'Faltan ' + fa.length + ' datos para completar el ticket: ', fa.map((f) => h('span', { class: 'chip falta' }, f.l))) : null, pp.length ? h('div', { class: 'aviso' }, 'Campos en P (pendiente): ', pp.map((f) => h('span', { class: 'chip rev' }, f.l)), ' Puedes ' + (nuevo ? 'crear' : 'guardar') + ' el ticket así; solo no se podrá marcar como Resuelta hasta escribir el dato real.') : null].filter(Boolean));
     const cl = IDX.clientes.get(claveCliente(v)); nCli.textContent = cl ? ' · # ' + cl.tickets.length + ' ticket(s) de este cliente' : '';
   };
   const evid = h('div', { class: 'mut w12', style: 'margin-top:-6px' });
@@ -721,7 +728,7 @@ function abrirTicket(id, pre) {
   const prodAgrega = () => {
     if (!prodLleno()) { toast('Escribe al menos la referencia, la cantidad o el lote del producto.', 'err'); return false; }
     const v = {}; for (const f of PFI) { const x = leerCampo(PC[f.k]); v[f.k] = f.t === 'num' && x === 'P' ? null : x; }
-    if (PFI.some((f) => PC[f.k].malo)) { toast('Hay un número mal escrito en el producto (gramaje o cantidad).', 'err'); return false; }
+    if (avisaMalos(PFI.map((f) => PC[f.k]))) return false;
     if (v.ref) v.ref = v.ref.toUpperCase();
     pend.push(v); PFI.forEach((f) => ponValor(PC[f.k], '')); prodCalc.replaceChildren(); pintaPanel(); return true;
   };
@@ -804,7 +811,7 @@ function abrirTicket(id, pre) {
   // ----- guardar -----
   const guardar = (btn) => intenta(async () => {
     const v = valores();
-    if (Object.values(C).some((c) => c.malo)) return toast('Hay una fecha o un número mal escrito. Las fechas van como día/mes/año (05/12/2026); en los valores usa solo números o la letra P.', 'err');
+    if (avisaMalos(Object.values(C))) return;
     if (vacio(v.cliente_nombre) && vacio(v.cliente_identificacion)) return toast('Escribe al menos el nombre o la identificación del cliente.', 'err');
     if (vacio(v.categoria) && vacio(v.descripcion)) return toast('Indica la categoría o la descripción del problema.', 'err');
     const fa = faltantes(v), pp = camposP(v);
@@ -857,7 +864,7 @@ function abrirRegistro(tabla, campos, fila, titulo, alGuardar, extraValida, op =
   const fin = () => { reindexar(); m.cerrar(); if (alGuardar) alGuardar(); S.sucio = false; pintar(); };
   const guardar = (btn) => intenta(async () => {
     const v = Object.fromEntries(campos.map((f) => { const x = leerCampo(C[f.k]); return [f.k, f.t === 'num' && x === 'P' ? null : x]; }));
-    if (Object.values(C).some((c) => c.malo)) return toast('Hay una fecha o un número mal escrito. Las fechas van como día/mes/año (05/12/2026).', 'err');
+    if (avisaMalos(Object.values(C))) return;
     const falta = campos.find((f) => f.req && vacio(v[f.k])); if (falta) return toast('Falta: ' + falta.l, 'err');
     if (extraValida) { const e = extraValida(v); if (e) return toast(e, 'err'); }
     try { const r = nuevo ? await api.insertar(tabla, v) : await api.actualizar(tabla, fila.id, fila.version, v); S[tabla].set(r.id, r); toast('Guardado', 'ok'); fin(); }
