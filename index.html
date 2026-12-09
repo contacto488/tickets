@@ -117,6 +117,16 @@ th{background:#fafaf7;font-weight:600}tbody tr.clic:hover{background:#f7fbef}
 .aviso{border-radius:10px}.prodnuevo,.tkinfo{background:#fbfcf7}
 @media(max-width:900px){.side{border-right:0;border-bottom:1px solid var(--line)}}
 
+/* ---- Íconos y elementos visuales ---- */
+.ic{width:1.05em;height:1.05em;flex:none;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn .ic{margin-right:6px}.side .mi{display:flex;align-items:center;gap:9px}.side .mi .ic{width:17px;height:17px;color:var(--mut)}.side button.on .mi .ic{color:var(--ver-d)}
+.side .pie button{justify-content:flex-start;gap:6px}
+.chip .ic{width:.95em;height:.95em;margin-right:3px;stroke-width:2.6}
+.sec h3 .ic{margin-right:6px}
+.kpi span .ic{margin-right:5px;color:var(--ver-d);width:1.15em;height:1.15em}
+.clave{position:relative;display:block}.clave input{width:100%;padding-right:42px}
+.ojo{all:unset;position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;padding:7px;border-radius:8px;color:var(--mut);display:grid}.ojo:hover{color:var(--pri);background:var(--gris-l)}.ojo:focus-visible{outline:2px solid var(--pri)}.ojo .ic{width:19px;height:19px}
+
 </style>
 </head>
 <body>
@@ -452,6 +462,47 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const $ = (s) => document.querySelector(s);
+/* ------------------------- Íconos ------------------------- */
+const ICO = {
+  pendientes: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  tickets: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  clientes: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  productos: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  cartera: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  deducciones: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  dashboard: '<path d="M5 20V10M11 20V4M17 20v-7M2 20h20"/>',
+  informes: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  admin: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  ojo: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  ojoNo: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 3l16 18"/>',
+  descargar: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  refrescar: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  imprimir: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
+  alerta: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  buscar: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  camion: '<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+  bolsa: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  dinero: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2 0 2.8 6 1.2 6 4 0 1.2-1.3 2-3 2-1.4 0-2.5-.5-3-1.5M12 6v12"/>',
+  salir: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+  llave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  punto: '<circle cx="12" cy="12" r="4"/>'
+};
+const ICO_SECC = { cliente: 'clientes', general: 'tickets', problema: 'alerta', motivo: 'buscar', solucion: 'check', guias: 'camion', pedido: 'bolsa', deduccion: 'deducciones' };
+function ico(n) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  e.setAttribute('viewBox', '0 0 24 24'); e.setAttribute('class', 'ic'); e.setAttribute('aria-hidden', 'true');
+  e.innerHTML = ICO[n] || ICO.punto; return e;
+}
+const KPI_ICO = [[/descont|deducc|cr[eé]dito|importe/i, 'dinero'], [/pendiente|revisi[oó]n|sin resolver/i, 'pendientes'], [/incomplet|sin valor/i, 'alerta'], [/resuelt/i, 'check'], [/unidad|l[ií]nea|lote|producto/i, 'productos'], [/fabricaci[oó]n|d[ií]as/i, 'calendario'], [/identificaci|whatsapp/i, 'clientes'], [/ticket|novedad|reporte/i, 'tickets']];
+const BTN_ICO = [[/^Descargar Excel|^Respaldo Excel|^Excel formato/, 'descargar'], [/^Actualizar$/, 'refrescar'], [/^Imprimir/, 'imprimir'], [/^Guardar/, 'check'], [/^Cambiar contraseña$/, 'llave'], [/^Cerrar sesión$/, 'salir']];
+function decorar(raiz) {
+  if (!raiz) return;
+  raiz.querySelectorAll('.kpi > span').forEach((sp) => { if (sp.querySelector('.ic')) return; const r = KPI_ICO.find(([x]) => x.test(sp.textContent)); if (r) sp.prepend(ico(r[1])); });
+  raiz.querySelectorAll('button').forEach((b) => { if (b.querySelector('.ic')) return; const t = b.textContent.trim(); const r = BTN_ICO.find(([x]) => x.test(t)); if (r) b.prepend(ico(r[1])); });
+}
+
 const norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const hoy = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -699,7 +750,7 @@ function paginar(lista, clave, porPag = 50) {
     total > 1 ? [h('button', { class: 'btn sm', disabled: f.pag === 0, onclick: () => { f.pag--; pintar(); } }, '‹ Anterior'), 'Página ' + (f.pag + 1) + ' de ' + total, h('button', { class: 'btn sm', disabled: f.pag >= total - 1, onclick: () => { f.pag++; pintar(); } }, 'Siguiente ›')] : null);
   return { parte, pie };
 }
-const chipEstado = (t) => h('span', { class: 'chip ' + (t.estado === 'Resuelta' ? 'ok' : t.estado === 'En revisión' ? 'rev' : 'des') }, t.estado);
+const chipEstado = (t) => h('span', { class: 'chip ' + (t.estado === 'Resuelta' ? 'ok' : t.estado === 'En revisión' ? 'rev' : 'des') }, ico(t.estado === 'Resuelta' ? 'check' : t.estado === 'En revisión' ? 'pendientes' : 'punto'), t.estado);
 function F(clave, def) { S.fdef[clave] = def; return (S.f[clave] = S.f[clave] || Object.assign({}, def)); }
 const NOFILTRO = new Set(['pag', 'modo', 'umbral', 'tab', 'tipo', 'mes0']);
 function quitarFiltros(clave) {
@@ -736,7 +787,7 @@ function abrirTicket(id, pre) {
   const edita = puedeEditar();
   const C = {};
   const nCli = h('span', { class: 'ncli' });
-  const form = h('div', null, SECC.map(([s, nombre, color]) => h('div', { class: 'sec', style: '--sc:' + color }, h('h3', null, nombre, s === 'cliente' ? nCli : null), h('div', { class: 'grid' }, TF.filter((f) => f.s === s).map((f) => (C[f.k] = campo(f, f.t === 'num' && enP(t, f.k) ? 'P' : t[f.k], !edita)).lab)))));
+  const form = h('div', null, SECC.map(([s, nombre, color]) => h('div', { class: 'sec', style: '--sc:' + color }, h('h3', null, ico(ICO_SECC[s]), nombre, s === 'cliente' ? nCli : null), h('div', { class: 'grid' }, TF.filter((f) => f.s === s).map((f) => (C[f.k] = campo(f, f.t === 'num' && enP(t, f.k) ? 'P' : t[f.k], !edita)).lab)))));
   if (t.extra && Object.keys(t.extra).some((k) => k !== '_p')) form.append(h('div', { class: 'sec' }, h('h3', null, 'Datos adicionales del archivo anterior'), h('div', { class: 'card' }, Object.entries(t.extra).filter(([k]) => k !== '_p').map(([k, v]) => h('div', null, h('b', null, k + ': '), /^https?:/.test(v) ? enlaces(v) : String(v))))));
   const valores = () => {
     const v = {}, p = [];
@@ -1404,7 +1455,7 @@ const MENU = [['pendientes', 'Pendientes'], ['tickets', 'Tickets'], ['clientes',
 function ir(v) { S.vista = v; pintar(); const c = $('#cont'); if (c) c.scrollTop = 0; }
 function pintarMenu() {
   const nPen = [...S.tickets.values()].filter(esPendiente).length;
-  $('#menu').replaceChildren(...MENU.filter(([k]) => k !== 'admin' || esAdmin()).map(([k, l]) => h('button', { class: S.vista === k ? 'on' : '', 'aria-current': S.vista === k ? 'page' : null, onclick: () => ir(k) }, l, k === 'pendientes' && nPen ? h('span', { class: 'n' }, nPen) : null)));
+  $('#menu').replaceChildren(...MENU.filter(([k]) => k !== 'admin' || esAdmin()).map(([k, l]) => h('button', { class: S.vista === k ? 'on' : '', 'aria-current': S.vista === k ? 'page' : null, onclick: () => ir(k) }, h('span', { class: 'mi' }, ico(k), l), k === 'pendientes' && nPen ? h('span', { class: 'n' }, nPen) : null)));
 }
 function pintarSync() { const e = $('#sync'); if (e) e.textContent = S.ultima ? 'Actualizado ' + S.ultima.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : ''; }
 function pintar() {
@@ -1415,6 +1466,7 @@ function pintar() {
     return;
   }
   $('#cont').replaceChildren(...[].concat(VISTAS[S.vista]()).flat().filter(Boolean));
+  decorar(document.body);
 }
 function pintarApp() {
   document.body.replaceChildren(
@@ -1434,6 +1486,11 @@ function pintarApp() {
 function pantallaAcceso(inicial) {
   const cod = campo({ l: 'Código de instalación' }), nom = campo({ l: 'Tu nombre' }), em = campo({ l: 'Correo' }), cl = campo({ l: inicial ? 'Contraseña (mínimo 8 caracteres)' : 'Contraseña' });
   cl.inp.type = 'password'; em.inp.type = 'email'; em.inp.autocomplete = 'username'; cl.inp.autocomplete = inicial ? 'new-password' : 'current-password';
+  const ojo = h('button', { type: 'button', class: 'ojo', title: 'Mostrar contraseña', 'aria-label': 'Mostrar contraseña', 'aria-pressed': 'false', onclick: () => {
+    const ver = cl.inp.type === 'password'; cl.inp.type = ver ? 'text' : 'password';
+    ojo.replaceChildren(ico(ver ? 'ojoNo' : 'ojo')); ojo.title = ver ? 'Ocultar contraseña' : 'Mostrar contraseña'; ojo.setAttribute('aria-label', ojo.title); ojo.setAttribute('aria-pressed', String(ver)); cl.inp.focus();
+  } }, ico('ojo'));
+  const cajaCl = h('span', { class: 'clave' }); cl.inp.replaceWith(cajaCl); cajaCl.append(cl.inp, ojo);
   const entrar = (btn) => intenta(async () => {
     if (inicial) await api.configurar(cod.inp.value.trim(), em.inp.value.trim(), cl.inp.value, nom.inp.value.trim());
     await api.entrar(em.inp.value.trim(), cl.inp.value);
