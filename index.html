@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Tickets · Novedades</title>
+<title>Tribu · Tickets y novedades</title>
+<link rel="icon" href="https://tribunaturalpets.com/cdn/shop/files/Logo_1a306b67-38d0-4994-a8cb-fec517777968.png?width=64">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2622;--mut:#66726c;--line:#dfe3dd;--pri:#1f6f5c;--pri-d:#17574a;--pri-l:#e4f1ec;--warn:#b26a00;--warn-l:#fdf1dc;--bad:#b3362b;--bad-l:#fbe6e3;--ok:#22764a;--ok-l:#e2f3e8;--gris-l:#eceeea;--r:8px}
 *{box-sizing:border-box}
@@ -83,6 +87,35 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-spa
 .c.mal input,.c.mal textarea{border-color:var(--bad)!important;background:var(--bad-l)!important}.c.mal>span:first-child{color:var(--bad)}
 .evprod{margin-top:4px;line-height:2}.evprod a.chip{text-decoration:none}
 @media print{.side,.top,.filtros,.btn,.toasts,.pag{display:none!important}.app{display:block;height:auto}.main,.cont{height:auto;overflow:visible;padding:0}.tw{overflow:visible;border:0}body{background:#fff;font-size:11px}.card,.kpi{break-inside:avoid}.dash{display:block}.cbar,.barras .b{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ============ Identidad visual de Tribu (tribunaturalpets.com) ============ */
+:root{--bg:#f7f8f4;--card:#fff;--ink:#222;--mut:#6f6f6f;--line:#e7e7e2;--pri:#7031a6;--pri-d:#5a2787;--pri-l:#f3ebfa;--ver:#81b927;--ver-d:#4f7a0e;--ver-l:#eef7dc;--ok:#4f7a0e;--ok-l:#eef7dc;--gris-l:#f1f1ee;--r:14px}
+body{font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px}
+h1{font-weight:600;letter-spacing:-.01em}h2{font-weight:600}h3{font-weight:600}
+.btn{border-radius:999px;font-weight:500;padding:7px 15px;border-color:#dcdcd6}.btn.sm{padding:3px 10px}
+.btn.pri{background:var(--pri);border-color:var(--pri)}.btn.pri:hover{background:var(--pri-d)}
+.btn.prodbtn{border-color:var(--ver-d);color:var(--ver-d);background:var(--ver-l)}
+input,select,textarea{border-radius:10px;border-color:#d6d6d0}
+.side{background:#fff;color:var(--ink);border-right:1px solid var(--line);padding:16px 12px;gap:3px}
+.side .marca{padding:2px 8px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.side .marca small{color:var(--mut);font-weight:500}
+.logo{display:block;width:auto}.logo-t{font-weight:700;font-size:24px;letter-spacing:.02em;color:var(--ver);line-height:1}
+.side button{color:var(--ink);font-weight:500;border-radius:10px;border-left:3px solid transparent;padding:8px 10px 8px 9px}
+.side button:hover{background:var(--gris-l)}.side button.on{background:var(--ver-l);color:var(--ver-d);font-weight:600;border-left-color:var(--ver)}
+.side button:focus-visible{outline:2px solid var(--pri)}.side .n{background:var(--pri);color:#fff;font-weight:600}
+.side .pie{color:var(--mut)}.side .pie b{color:var(--ink)}.side .pie button{color:var(--mut);font-size:12px;border-left:0;padding:5px 8px}
+.top{border-top:4px solid var(--ver);border-bottom-color:var(--line)}.top .busca{border-radius:999px;padding-left:16px}
+.kpi,.card,.tw{border-radius:var(--r);box-shadow:0 1px 2px #0000000a}.kpi b{font-weight:600}
+.kpi.clic:hover{border-color:var(--ver)}.kpi.on{border-color:var(--ver);box-shadow:inset 0 0 0 1px var(--ver);background:var(--ver-l)}
+th{background:#fafaf7;font-weight:600}tbody tr.clic:hover{background:#f7fbef}
+.chip{border-radius:999px;font-weight:500}.chip.ok{background:var(--ver-l);color:var(--ver-d)}
+.modal{border-radius:18px}.modal header h2{font-weight:600}
+.tabs button.on{color:var(--pri);border-color:var(--pri)}.item{border-radius:10px}.item.clic:hover{border-color:var(--ver)}
+.barras .b,.cbar{background:var(--ver)}.cb-l{border-radius:10px}.cb-o.on,.cb-o:hover{background:var(--ver-l)}
+.filtros .c.act select,.filtros .c.act input{border-color:var(--pri);background:var(--pri-l)}
+.toast{border-radius:12px}.toast.ok{background:var(--ver-d)}
+.login{background:linear-gradient(180deg,var(--ver-l) 0,var(--bg) 46%)}.login .card{border-radius:20px;box-shadow:0 10px 40px #00000014;border-top:5px solid var(--ver)}.login-cab{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.aviso{border-radius:10px}.prodnuevo,.tkinfo{background:#fbfcf7}
+@media(max-width:900px){.side{border-right:0;border-bottom:1px solid var(--line)}}
 
 </style>
 </head>
@@ -353,6 +386,8 @@ if (typeof module !== 'undefined') module.exports = { leerLibroTickets };
 /* ===================== Configuración ===================== */
 const CFG = { url: 'https://huaamqbcetrhrwgevuet.supabase.co', key: 'sb_publishable_Li0rS4H_ofJhuC0yncIkLA_2TxrFMKz' };
 const ESTADOS = ['En revisión', 'Resuelta', 'Descartada'];
+const LOGO = 'https://tribunaturalpets.com/cdn/shop/files/Logo_sin_fondo-14_-_copia_a0444884-082d-467b-b3ea-7cc7fa58299a.png?width=240';
+const logoMarca = (alto) => { const t = h('span', { class: 'logo-t' }, 'TRIBU'); const i = h('img', { class: 'logo', src: LOGO, alt: 'Tribu', style: 'height:' + alto + 'px' }); i.addEventListener('error', () => i.replaceWith(t)); return i; };
 const ROLES = { admin: 'Administrador', agente: 'Agente', consulta: 'Solo consulta' };
 const SECC = [['cliente', 'Cliente', '#1e56a0'], ['general', 'Reporte', '#3a3f3c'], ['problema', 'Problema', '#8e1f4f'], ['motivo', 'Motivo', '#1c6f6f'], ['solucion', 'Solución', '#1e8a3c'], ['guias', 'Guías', '#1f3a7a'], ['pedido', 'Pedido', '#5b2c91'], ['deduccion', 'Deducciones', '#1e56a0']];
 const TF = [
@@ -1133,7 +1168,7 @@ VISTAS.informes = () => {
     card('Reportes por día · ' + fMes(f.mes0), 'Cantidad de líneas de producto reportadas cada día.', columnas(D.rep)),
     card('Unidades reportadas por día · ' + fMes(f.mes0), 'Suma de las cantidades reportadas cada día.', columnas(D.und)),
     card('Reportes por falla y por día', 'Cada casilla es el número de reportes de esa falla en ese día del mes.', D.fallas.length ? h('div', { class: 'tw mini' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Falla'), D.rep.map((_, i) => h('th', { class: 'num' }, i + 1)), h('th', { class: 'num' }, 'Rep.'), h('th', { class: 'num' }, 'Und.'))),
-      h('tbody', null, D.fallas.map((a) => { const mx = Math.max(...a.dias); return h('tr', null, h('td', { class: 'nw' }, a.k), a.dias.map((v) => h('td', { class: 'num', style: v ? 'background:rgba(31,111,92,' + (0.12 + 0.5 * (v / mx)) + ');font-weight:600' : null }, v || '')), h('td', { class: 'num' }, h('b', null, a.n)), h('td', { class: 'num' }, fNum(a.und))); }),
+      h('tbody', null, D.fallas.map((a) => { const mx = Math.max(...a.dias); return h('tr', null, h('td', { class: 'nw' }, a.k), a.dias.map((v) => h('td', { class: 'num', style: v ? 'background:rgba(129,185,39,' + (0.18 + 0.6 * (v / mx)) + ');font-weight:600' : null }, v || '')), h('td', { class: 'num' }, h('b', null, a.n)), h('td', { class: 'num' }, fNum(a.und))); }),
         h('tr', null, h('td', null, h('b', null, 'Total')), D.rep.map((v) => h('td', { class: 'num' }, h('b', null, v || ''))), h('td', { class: 'num' }, h('b', null, D.M.length)), h('td', { class: 'num' }, h('b', null, fNum(D.und.reduce((a, b) => a + b, 0)))))))) : h('div', { class: 'mut' }, 'Sin reportes en este mes con estos filtros.')),
     h('div', { class: 'card', style: 'margin-bottom:12px' }, h('div', { class: 'cab' }, h('div', null, h('h2', { style: 'margin:0' }, 'Lotes más afectados'), h('p', { class: 'mut', style: 'margin:0' }, fMes(D.desde3) + ' a ' + fMes(f.mes0) + ' (tres meses)')), h('span', { class: 'sp' }), h('label', { class: 'c', style: 'flex-direction:row;align-items:center;gap:8px' }, 'Mostrar lotes con reportes desde', h('input', { type: 'number', min: 1, value: f.umbral, style: 'width:70px', onchange: (e) => { f.umbral = e.target.value; pintar(); } }))),
       tabla([{ l: 'Lote', c: 'nw', f: (l) => h('b', null, l.lote) }, { l: 'Fecha del lote', c: 'nw', f: (l) => fFecha(l.fl) }, { l: 'Ref.', f: (l) => l.ref || '—' }, { l: 'Reportes', c: 'num', f: (l) => l.n }, { l: 'Unidades', c: 'num', f: (l) => fNum(l.und) }, { l: 'Clientes distintos', c: 'num', f: (l) => l.cl.size }, { l: 'Fallas', f: (l) => [...l.fallas].join(', ') || '—' }], lotesTop.slice(0, 40), (l) => { S.f.productos = { q: l.lote, ref: '', clas: '', desde: '', hasta: '', pag: 0 }; ir('productos'); }, 'Ningún lote alcanza ese número de reportes en el periodo.')),
@@ -1194,7 +1229,7 @@ function cargarScript(src) { return new Promise((ok, no) => { const sc = documen
 async function descargarExcel(nombre, hojas) {
   if (!window.ExcelJS) await cargarScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
   const wb = new ExcelJS.Workbook(); wb.created = new Date();
-  const VERDE = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F6F5C' } }, CLARO = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE4F1EC' } };
+  const VERDE = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF5B2A8A' } }, CLARO = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF7DC' } };
   const borde = { style: 'thin', color: { argb: 'FFDFE3DD' } }; const FMT = { fecha: 'dd/mm/yyyy', peso: '"$" #,##0', n: '#,##0.##' };
   for (const hj of hojas) {
     const ws = wb.addWorksheet(hj.nombre.slice(0, 31)); let r0 = 1;
@@ -1384,7 +1419,7 @@ function pintar() {
 function pintarApp() {
   document.body.replaceChildren(
     h('div', { class: 'app' },
-      h('nav', { class: 'side', 'aria-label': 'Secciones' }, h('div', { class: 'marca' }, 'Tickets', h('small', null, 'Novedades de servicio al cliente')), h('div', { id: 'menu', style: 'display:contents' }),
+      h('nav', { class: 'side', 'aria-label': 'Secciones' }, h('div', { class: 'marca' }, logoMarca(34), h('small', null, 'Tickets · Servicio al cliente')), h('div', { id: 'menu', style: 'display:contents' }),
         h('div', { class: 'pie' }, h('b', null, S.perfil.nombre), ROLES[S.perfil.rol], h('div', { style: 'margin-top:8px;display:flex;flex-direction:column;gap:2px' },
           h('button', { onclick: () => { const c = prompt('Escribe tu nueva contraseña (mínimo 8 caracteres):'); if (c) { if (c.length < 8) return toast('La contraseña debe tener al menos 8 caracteres.', 'err'); intenta(async () => { await api.cambiarClave(c); toast('Contraseña cambiada', 'ok'); }); } } }, 'Cambiar contraseña'),
           h('button', { onclick: async () => { await api.salir(); location.reload(); } }, 'Cerrar sesión')))),
@@ -1406,7 +1441,7 @@ function pantallaAcceso(inicial) {
   }, btn);
   const btn = h('button', { class: 'btn pri', type: 'submit' }, inicial ? 'Crear administrador y entrar' : 'Entrar');
   document.body.replaceChildren(h('div', { class: 'login' }, h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); entrar(btn); } },
-    h('div', null, h('h1', null, 'Tickets · Novedades'), h('p', { class: 'mut', style: 'margin:4px 0 0' }, inicial ? 'Configuración inicial: crea el usuario administrador. Después podrás crear los usuarios del equipo.' : 'Ingresa con tu correo y contraseña.')),
+    h('div', { class: 'login-cab' }, logoMarca(46), h('h1', null, 'Tickets y novedades'), h('p', { class: 'mut', style: 'margin:4px 0 0' }, inicial ? 'Configuración inicial: crea el usuario administrador. Después podrás crear los usuarios del equipo.' : 'Ingresa con tu correo y contraseña.')),
     inicial ? [cod.lab, nom.lab] : null, em.lab, cl.lab, btn)), h('div', { class: 'toasts', id: 'toasts', 'aria-live': 'polite' }));
   (inicial ? cod : em).inp.focus();
 }
